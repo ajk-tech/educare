@@ -38,7 +38,7 @@ export const signup = async (req: Request, res: Response) => {
   } catch (error :any) {
     res.status(400).json({ error: error.message });
   }
-};
+}
 
 export const login = async (req:Request,res:Response) => {
     try {
@@ -67,3 +67,5 @@ export const login = async (req:Request,res:Response) => {
         res.status(400).json({ error: error.message });
     }
 }
+
+
