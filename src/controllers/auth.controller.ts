@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import prisma from  '../config/prisma';
 import { JWT_SECRET , REFRESH_SECRET ,TOKEN_EXPIRY ,REFRESH_EXPIRY } from '../config/auth';
-import { signUpSchema } from '../validators/auth.validator';
+import { signInSchema, signUpSchema } from '../validators/auth.validator';
 
 
 export const generateTokens = (userId : string , role:string) => {
@@ -39,3 +39,31 @@ export const signup = async (req: Request, res: Response) => {
     res.status(400).json({ error: error.message });
   }
 };
+
+export const login = async (req:Request,res:Response) => {
+    try {
+        const {success, error} = signInSchema.safeParse(req.body);
+        if (!success) {
+            throw new Error(error?.message);
+        }
+        const { email, password } = req.body;
+        const user = await prisma.user.findUnique({
+            where: { email },
+        });
+        if (!user) {
+            throw new Error('Invalid login credentials');
+        }
+        const valid = await bcrypt.compare(password, user.password);
+        if (!valid) {
+            throw new Error('Invalid login credentials');
+        }
+        const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+        await prisma.user.update({
+            where: { id: user.id },
+            data: { refreshToken },
+        });
+        res.json({ accessToken, refreshToken });
+    } catch (error :any) {
+        res.status(400).json({ error: error.message });
+    }
+}

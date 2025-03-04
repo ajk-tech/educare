@@ -30,6 +30,7 @@ model Course {
   id        String  @id @default(uuid())
   title     String
   userId    String
+  partOf    Team    @default(educareguidance)
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
