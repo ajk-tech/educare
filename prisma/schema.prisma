@@ -12,3 +12,32 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  firstName String   
+  lastName  String
+  password  String    
+  role      Role     @default(USER)
+  partOf    Team     @default(educareguidance)
+  courses   Course[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Course {
+  id        String  @id @default(uuid())
+  title     String
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Team {
+  educareguidance
+  educareintegratedacademy
+}
