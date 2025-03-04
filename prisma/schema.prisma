@@ -18,6 +18,7 @@ model User {
   firstName String   
   lastName  String
   password  String    
+  refreshToken String?
   role      Role     @default(USER)
   partOf    Team     @default(educareguidance)
   courses   Course[]
