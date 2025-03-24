@@ -219,8 +219,8 @@ const Signup: React.FC = () => {
     className="appearance-none rounded-md relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
   >
     <option value="">Select Category</option>
-    <option value="guidance">Guidance</option>
-    <option value="academy">Academy</option>
+    <option value="guidance">Educare Guidance</option>
+    <option value="academy">Educare Academy</option>
   </select>
   {errors.category && (
     <p className="mt-1 text-sm text-red-600">{errors.category}</p>

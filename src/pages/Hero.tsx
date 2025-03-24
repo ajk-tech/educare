@@ -1,6 +1,7 @@
 import React from 'react';
-import { BookOpen, UserCheck, Award } from 'lucide-react';
+
 import { Link } from 'react-router-dom';
+import { BookOpen, UserCheck, Award } from 'lucide-react';
 
 interface FeatureCardProps {
   icon: React.ReactNode;
