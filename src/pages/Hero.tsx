@@ -2,6 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 import { BookOpen, UserCheck, Award } from 'lucide-react';
+import Navbar from '../components/Navbar';
 
 interface FeatureCardProps {
   icon: React.ReactNode;
@@ -22,29 +23,8 @@ const FeatureCard: React.FC<FeatureCardProps> = ({ icon, title, description }) =
 const Hero: React.FC = () => {
   return (
     <div className="font-sans">
-      {/* Navigation */}
-      <nav className="bg-white shadow-sm py-4 px-6 flex justify-between items-center fixed w-full z-10">
-        <div className="flex items-center">
-          <span className="text-xl font-bold">
-            <span className="text-indigo-600">Edu</span>Care
-          </span>
-        </div>
-        <div className="hidden md:flex space-x-8">
-          <a href="#" className="text-gray-700 hover:text-indigo-600">Home</a>
-          <Link to="/courses" className="text-gray-700 hover:text-indigo-600">Courses</Link>
-          <a href="#" className="text-gray-700 hover:text-indigo-600">About</a>
-          <a href="#" className="text-gray-700 hover:text-indigo-600">Testimonials</a>
-          <a href="#" className="text-gray-700 hover:text-indigo-600">Contact</a>
-        </div>
-        <div>
-
-          <button className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors cursor-pointer"> 
-            <Link to="/login">
-            Enroll Now
-            </Link>
-          </button>
-        </div>
-      </nav>
+   
+      <Navbar/>
 
       {/* Hero Section */}
       <div className="pt-24 bg-gradient-to-r from-indigo-50 to-blue-50">

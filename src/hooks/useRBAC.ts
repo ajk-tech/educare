@@ -7,6 +7,5 @@ export const useRBAC = () => {
   const hasPermission = (permission: string) => {
     return permissions.includes(permission);
   };
-
   return { hasPermission };
 };
