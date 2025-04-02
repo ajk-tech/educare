@@ -17,16 +17,15 @@ export const generateTokens = (userId : string , role:string) => {
 
 export const signup = async (req: Request, res: Response) => {
   try {
-
-    const {success,error } = signUpSchema.safeParse(req.body);
+    const {success, error} = signUpSchema.safeParse(req.body);
     if(!success){
         throw new Error(error?.message);
     }
-    const { email, password, firstName,lastName, role ,partOf } = req.body;
+    const { email, password, firstName, lastName, role, partOf } = req.body;
     const hashedPassword = await bcrypt.hash(password, 6);
 
     const user = await prisma.user.create({
-      data: { email, password: hashedPassword, firstName ,lastName, role ,partOf },
+      data: { email, password: hashedPassword, firstName, lastName, role, partOf },
     });
 
     const { accessToken, refreshToken } = generateTokens(user.id, user.role);
@@ -34,8 +33,14 @@ export const signup = async (req: Request, res: Response) => {
       where: { id: user.id },
       data: { refreshToken },
     });
-    res.json({ accessToken, refreshToken });
-  } catch (error :any) {
+    
+    // Include partOf in the response
+    res.json({ 
+      accessToken, 
+      refreshToken,
+      partOf: user.partOf 
+    });
+  } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
 }
