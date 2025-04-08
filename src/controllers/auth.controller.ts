@@ -6,7 +6,7 @@ import { JWT_SECRET , REFRESH_SECRET ,TOKEN_EXPIRY ,REFRESH_EXPIRY } from '../co
 import { signInSchema, signUpSchema } from '../validators/auth.validator';
 
 
-export const generateTokens = (userId : string , role:string) => {
+export const generateTokens = (userId : string , role:string ,partOf:string) => {
     if (!JWT_SECRET || !REFRESH_SECRET) {
         throw new Error('JWT_SECRET or REFRESH_SECRET is not defined');
     }
@@ -28,7 +28,7 @@ export const signup = async (req: Request, res: Response) => {
       data: { email, password: hashedPassword, firstName, lastName, role, partOf },
     });
 
-    const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+    const { accessToken, refreshToken } = generateTokens(user.id, user.role ,user.partOf);
     await prisma.user.update({
       where: { id: user.id },
       data: { refreshToken },
@@ -62,12 +62,13 @@ export const login = async (req:Request,res:Response) => {
         if (!valid) {
             throw new Error('Invalid login credentials');
         }
-        const { accessToken, refreshToken } = generateTokens(user.id, user.role);
+        const { accessToken, refreshToken } = generateTokens(user.id, user.role ,user.partOf);
         await prisma.user.update({
             where: { id: user.id },
             data: { refreshToken },
+          
         });
-        res.json({ accessToken, refreshToken });
+        res.json({ accessToken, refreshToken, partOf: user.partOf });
     } catch (error :any) {
         res.status(400).json({ error: error.message });
     }
