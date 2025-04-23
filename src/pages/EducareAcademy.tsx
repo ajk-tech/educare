@@ -10,8 +10,12 @@ import {
   Users,
   MapPin,
 } from "lucide-react";
+import { useAuthStore } from '../store/authStore';
+import { ActionButton } from '../components/ActionButton';
 
 const EducareAcademy: React.FC = () => {
+  const { accessToken } = useAuthStore();
+
   return (
     <div className="font-sans bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800 min-h-screen">
       <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 -z-10"></div>
@@ -40,15 +44,9 @@ const EducareAcademy: React.FC = () => {
               </p>
 
               <div className="flex gap-4 flex-wrap">
+                <ActionButton />
                 <Link
-                  to="/login"
-                  className="bg-blue-400 hover:bg-blue-200 text-white hover:text-blue-700 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-orange-500/30 flex items-center gap-2 group"
-                >
-                  Get Started{" "}
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  to="/courses"
+                  to={accessToken ? "/profile" : "/courses"}
                   className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
                 >
                   Explore Courses

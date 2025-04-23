@@ -1,6 +1,7 @@
-import { useState, FormEvent, ChangeEvent } from 'react';
+import { useState, FormEvent, ChangeEvent, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSignupMutation } from '../hooks/useSignupMutation';
+import { useAuthStore } from '../store/authStore';
 
 interface SignupFormData {
   firstName: string;
@@ -24,6 +25,14 @@ interface SignupFormErrors {
 
 const Signup: React.FC = () => {
   const navigate = useNavigate();
+  const { accessToken } = useAuthStore();
+  
+  useEffect(() => {
+    if (accessToken) {
+      navigate('/profile');
+    }
+  }, [accessToken, navigate]);
+
   const [formData, setFormData] = useState<SignupFormData>({
     firstName: '',
     lastName: '',
