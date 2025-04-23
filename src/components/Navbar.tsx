@@ -1,21 +1,28 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, UserCircle } from 'lucide-react';
+import { useAuthStore } from '../store/authStore';
+import { useProfile } from '../hooks/useProfile';
 
 const Navbar = () => {
+  const navigate = useNavigate();
+  const { profile } = useProfile();
+  const { accessToken, clearAuth } = useAuthStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [userTeam, setUserTeam] = useState<string | null>(null);
-  const navigate = useNavigate();
+  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Check authentication status and team
   useEffect(() => {
-    const token = localStorage.getItem('accessToken');
-    const team = localStorage.getItem('userPartOf');
-    setIsAuthenticated(!!token);
-    setUserTeam(team);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsProfileDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Handle scroll effect
@@ -28,22 +35,31 @@ const Navbar = () => {
   }, []);
 
   const handleLogout = () => {
+    // Clear localStorage
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
-    localStorage.removeItem('partOf');
-    setIsAuthenticated(false);
-    setUserTeam(null);
+    localStorage.removeItem('userPartOf');
+    localStorage.removeItem('userId');
+
+    // Clear Zustand store
+    clearAuth();
+
+    // Navigate to login
     navigate('/login');
   };
 
   const getHomeRoute = () => {
-    if (!isAuthenticated) return '/';
-    return userTeam === 'educareintegratedacademy' ? '/academy' : '/guidance';
+    if (!accessToken) return '/';
+    return profile?.partOf === 'educareintegratedacademy' ? '/academy' : '/guidance';
   };
 
   const getCoursesRoute = () => {
-    if (!isAuthenticated) return '/courses';
-    return userTeam === 'educareintegratedacademy' ? '/academy/courses' : '/guidance/courses';
+    if (!accessToken) return '/courses';
+    return profile?.partOf === 'educareintegratedacademy' ? '/academy/courses' : '/guidance/courses';
+  };
+
+  const toggleProfileDropdown = () => {
+    setIsProfileDropdownOpen(!isProfileDropdownOpen);
   };
 
   return (
@@ -59,8 +75,8 @@ const Navbar = () => {
             <Link to={getHomeRoute()} className="flex items-center">
               <span className="text-xl font-bold">
                 <span className="text-indigo-600">Edu</span>Care
-                {userTeam === 'educareintegratedacademy' && ' Academy'}
-                {userTeam === 'educareguidance' && ' Guidance'}
+                {profile?.partOf === 'educareintegratedacademy' && ' Academy'}
+                {profile?.partOf === 'educareguidance' && ' Guidance'}
               </span>
             </Link>
           </div>
@@ -81,29 +97,42 @@ const Navbar = () => {
             </Link>
 
             {/* Auth Button */}
-            {isAuthenticated ? (
-              <div className="relative group">
-                <button className="flex items-center space-x-2">
-                  <UserCircle className="h-6 w-6 text-indigo-600" />
+            {accessToken ? (
+              <div className="relative" ref={dropdownRef}>
+                <button 
+                  onClick={toggleProfileDropdown}
+                  className="flex items-center space-x-2 cursor-pointer hover:opacity-80 transition-opacity"
+                >
+                  <UserCircle className="h-6 w-6 text-indigo-600 cursor-pointer" />
+                  <span className="text-gray-700">{profile?.firstName || 'Profile'}</span>
                 </button>
-                <div className="absolute right-0 w-48 mt-2 py-2 bg-white rounded-md shadow-xl hidden group-hover:block">
-                  <Link to="/profile" className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50">
-                    Profile
-                  </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-indigo-50"
-                  >
-                    Logout
-                  </button>
-                </div>
+                {isProfileDropdownOpen && (
+                  <div className="absolute right-0 w-48 mt-2 py-2 bg-white rounded-md shadow-xl">
+                    <Link 
+                      to="/profile" 
+                      className="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 cursor-pointer"
+                      onClick={() => setIsProfileDropdownOpen(false)}
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setIsProfileDropdownOpen(false);
+                        handleLogout();
+                      }}
+                      className="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-indigo-50 cursor-pointer"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <Link
-                to="/signup"
-                className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors"
+                to="/login"
+                className="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 transition-colors cursor-pointer"
               >
-                Enroll Now
+                Login
               </Link>
             )}
           </div>
@@ -152,7 +181,7 @@ const Navbar = () => {
             >
               Contact
             </Link>
-            {isAuthenticated ? (
+            {accessToken ? (
               <>
                 <Link
                   to="/profile"
@@ -169,10 +198,10 @@ const Navbar = () => {
               </>
             ) : (
               <Link
-                to="/signup"
+                to="/login"
                 className="block px-3 py-2 rounded-md text-indigo-600 hover:bg-indigo-50"
               >
-                Enroll Now
+                Login
               </Link>
             )}
           </div>

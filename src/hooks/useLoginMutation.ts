@@ -7,9 +7,11 @@ interface LoginData {
 }
 
 interface LoginResponse {
+  id:any;
   accessToken: string;
   refreshToken: string;
   partOf: string;
+  Role : string 
 }
 const API_URL = 'http://localhost:3000/api/auth'; 
 export const useLoginMutation = () => {
@@ -17,6 +19,7 @@ export const useLoginMutation = () => {
     mutationFn: async (data: LoginData) => {
       const response = await axios.post<LoginResponse>(`${API_URL}/login`, data);
       return response.data;
+      
     }
   });
 };

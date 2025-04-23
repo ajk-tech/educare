@@ -1,8 +1,9 @@
 import { useState, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLoginMutation } from '../hooks/useLoginMutation';
-import { useSetRecoilState } from 'recoil';
-import { authState } from '../store/atoms/authAtom';
+import { useAuthStore } from '../store/authStore';
+
+
 
 interface LoginFormData {
   email: string;
@@ -17,7 +18,8 @@ interface LoginFormErrors {
 const Login: React.FC = () => {
   const navigate = useNavigate();
   const loginMutation = useLoginMutation();
-  const setAuth = useSetRecoilState(authState);
+  const {setAuth } = useAuthStore();
+
 
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
@@ -53,18 +55,26 @@ const Login: React.FC = () => {
         password: formData.password,
       });
       
-      // Update Recoil state
-      setAuth({
-        accessToken: response.accessToken,
-        refreshToken: response.refreshToken,
-        partOf: response.partOf,
-        isAuthenticated: true,
-      });
+ 
       
       // Still store in localStorage for persistence
       localStorage.setItem('accessToken', response.accessToken);
       localStorage.setItem('refreshToken', response.refreshToken);
       localStorage.setItem('partOf', response.partOf);
+
+      localStorage.setItem('userId' ,response.id);
+
+      // Update auth store
+      setAuth({
+        userId  : response.id,
+        accessToken: response.accessToken,
+        refreshToken:  response.refreshToken,
+        partOf: response.partOf ,
+        role: response.Role,
+      }); 
+
+      console.log('Store after login:', useAuthStore.getState());
+
       
       // Redirect to home page
       navigate('/');
