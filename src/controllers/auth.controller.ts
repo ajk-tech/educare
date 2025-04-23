@@ -36,6 +36,7 @@ export const signup = async (req: Request, res: Response) => {
     
     // Include partOf in the response
     res.json({ 
+      id :user.id,
       accessToken, 
       refreshToken,
       partOf: user.partOf 
@@ -68,7 +69,7 @@ export const login = async (req:Request,res:Response) => {
             data: { refreshToken },
           
         });
-        res.json({ accessToken, refreshToken, partOf: user.partOf });
+        res.json({ accessToken, refreshToken, partOf: user.partOf ,id:user.id ,Role : user.role });
     } catch (error :any) {
         res.status(400).json({ error: error.message });
     }
