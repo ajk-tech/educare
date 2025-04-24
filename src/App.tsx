@@ -17,32 +17,32 @@ function App() {
   return (
     <>
       <Routes>
-        <Route path="/academy" element={<EducareAcademy />} />
-        <Route path="/" element={<Hero />} />
-        <Route 
-          path="/login" 
+        <Route path="/" element={<EducareAcademy />} />
+        <Route path="/academy" element={<Hero />} />
+        <Route
+          path="/login"
           element={
             <PublicRoute>
               <Login />
             </PublicRoute>
-          } 
+          }
         />
-        <Route 
-          path="/signup" 
+        <Route
+          path="/signup"
           element={
             <PublicRoute>
               <Signup />
             </PublicRoute>
-          } 
+          }
         />
         <Route path="/courses" element={<Courses />} />
-        <Route 
-          path="/profile" 
+        <Route
+          path="/profile"
           element={
             <ProtectedRoute>
               <Profile />
             </ProtectedRoute>
-          } 
+          }
         />
         <Route path="/guidance" element={<EducareGuidance />} />
       </Routes>

@@ -1,280 +1,214 @@
 import type React from "react";
 import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import {
   BookOpen,
   UserCheck,
   Award,
   ChevronRight,
-  GraduationCap,
   Users,
   MapPin,
 } from "lucide-react";
-import { useAuthStore } from '../store/authStore';
-import { ActionButton } from '../components/ActionButton';
+import Navbar from "../components/Navbar";
+
+interface FeatureCardProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  color: string;
+}
+
+const FeatureCard: React.FC<FeatureCardProps> = ({
+  icon,
+  title,
+  description,
+  color,
+}) => {
+  return (
+    <div className="bg-white shadow-lg p-6 rounded-xl hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group">
+      <div
+        className={`${color} text-white p-4 rounded-xl shadow-lg inline-block mb-4`}
+      >
+        {icon}
+      </div>
+      <h3 className="text-xl font-bold mb-2 text-gray-800">{title}</h3>
+      <p className="text-gray-600">{description}</p>
+      <div className="mt-4">
+        <Link
+          to="/learn-more"
+          className="text-indigo-600 font-medium flex items-center gap-1 hover:gap-2 transition-all"
+        >
+          Learn more <ChevronRight className="w-4 h-4" />
+        </Link>
+      </div>
+    </div>
+  );
+};
 
 const EducareGuidance: React.FC = () => {
-  const { accessToken } = useAuthStore();
-
   return (
-    <div className="font-sans bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800 min-h-screen">
-      <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 -z-10"></div>
+    <div className="font-sans bg-[#edf5ff] text-gray-800 min-h-screen">
+      <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-[#e6f0ff] via-[#edf5ff] to-[#f0f7ff] -z-10"></div>
 
       <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-28 pb-20 px-6 md:px-12 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="text-left">
-              <div className="inline-block px-3 py-1 bg-black/70 backdrop-blur-sm rounded-full text-white text-sm font-medium mb-6">
-                Transforming Education Since 2010
-              </div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight text-black">
-                A Premier Institute{" "}
-                <span className="text-blue-600 font-extrabold">Guidance </span>
-                <span className="text-blue-400 font-sans">
-                  educare & integrated academy
-                </span>
-              </h1>
-              <p className="text-lg text-black/90 max-w-xl mb-8">
-                Welcome to the #1 coaching hub in Guwahati – where we empower
-                students from 5th to 12th grade with top-tier education and a
-                passion for success!
-              </p>
+      <div className="pt-28 pb-20 px-6 md:px-12 relative overflow-hidden">
+        <div className="absolute -top-10 -right-10 w-64 h-64 bg-blue-200/50 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
+        <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-indigo-200/50 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
 
-              <div className="flex gap-4 flex-wrap">
-                <ActionButton />
+        <div className="container mx-auto">
+          <div className="flex flex-col md:flex-row items-center">
+            <div className="md:w-1/2 mb-10 md:mb-0">
+              <div className="inline-flex items-center px-3 py-1 bg-indigo-100 rounded-full text-indigo-700 text-sm font-medium mb-6">
+                <MapPin className="w-4 h-4 mr-2" /> Guidance integrated academy
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold leading-tight mb-4 text-gray-900">
+                <span className="text-indigo-600">
+                  Guidance integrated academy{" "}
+                </span>
+                <br></br>
+                Best Coaching near you{" "}
+              </h1>
+              <p className="text-lg text-gray-600 mb-8">
+                Best Integrated acaademy in Guwahati<br></br>
+                Class XI & XII
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  to={accessToken ? "/profile" : "/courses"}
-                  className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
+                  to="/signup"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-indigo-500/30 flex items-center gap-2 group"
                 >
-                  Explore Courses
+                  Get Started{" "}
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </Link>
+                <Link
+                  to="/courses"
+                  className="bg-white hover:bg-gray-100 text-indigo-600 border border-indigo-200 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
+                >
+                  View Courses
                 </Link>
               </div>
+              <div className="mt-6 flex items-center">
+                <div className="flex -space-x-4">
+                  <img
+                    src="/placeholder.svg?height=40&width=40"
+                    alt="Student"
+                    className="rounded-full border-2 border-white w-10 h-10"
+                  />
+                  <img
+                    src="/placeholder.svg?height=40&width=40"
+                    alt="Student"
+                    className="rounded-full border-2 border-white w-10 h-10"
+                  />
+                  <img
+                    src="/placeholder.svg?height=40&width=40"
+                    alt="Student"
+                    className="rounded-full border-2 border-white w-10 h-10"
+                  />
+                </div>
+                <p className="ml-4 text-sm text-gray-600">
+                  <span className="font-semibold text-indigo-600">500+</span>{" "}
+                  students enrolled this month
+                </p>
+              </div>
             </div>
-            <div className="relative">
-              <div className="absolute -top-10 -right-10 w-64 h-64 bg-blue-300 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob"></div>
-              <div className="absolute -bottom-10 -left-10 w-64 h-64 bg-indigo-300 rounded-full mix-blend-multiply filter blur-2xl opacity-70 animate-blob animation-delay-2000"></div>
-              <div className="relative bg-white p-4 rounded-2xl shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500">
+            <div className="md:w-1/2 md:pl-10">
+              <div className="relative bg-white p-4 rounded-2xl shadow-xl rotate-2 hover:rotate-0 transition-transform duration-500">
                 <img
                   src="https://img.freepik.com/premium-vector/person-with-book-back-school-vector-illustration_779162-282.jpg"
-                  alt="Guidance Educare Hero"
+                  alt="Students learning"
                   className="rounded-xl w-full h-auto"
                 />
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Stats Section */}
-      <section className="py-16 px-6 md:px-20 -mt-10">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl p-8 md:p-10">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-              {[
-                {
-                  label: "Success Rate",
-                  value: "95%",
-                  icon: <Award className="w-8 h-8" />,
-                },
-                {
-                  label: "Expert Mentors",
-                  value: "50+",
-                  icon: <UserCheck className="w-8 h-8" />,
-                },
-                {
-                  label: "Courses",
-                  value: "100+",
-                  icon: <BookOpen className="w-8 h-8" />,
-                },
-                {
-                  label: "Happy Students",
-                  value: "10K+",
-                  icon: <Users className="w-8 h-8" />,
-                },
-              ].map((stat, i) => (
-                <div key={i} className="group">
-                  <div className="flex justify-center mb-4">
-                    <div className="p-4 bg-indigo-50 text-indigo-600 rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
-                      {stat.icon}
+          {/* Stats Section */}
+          {/* <div className="mt-16 -mb-32 relative z-10">
+            <div className="bg-white p-8 rounded-2xl shadow-xl">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                {[
+                  {
+                    label: "Success Rate",
+                    value: "95%",
+                    icon: <Award className="w-8 h-8" />,
+                  },
+                  {
+                    label: "Expert Tutors",
+                    value: "50+",
+                    icon: <UserCheck className="w-8 h-8" />,
+                  },
+                  {
+                    label: "Courses Offered",
+                    value: "100+",
+                    icon: <BookOpen className="w-8 h-8" />,
+                  },
+                  {
+                    label: "Happy Students",
+                    value: "10K+",
+                    icon: <Users className="w-8 h-8" />,
+                  },
+                ].map((stat, i) => (
+                  <div key={i} className="group">
+                    <div className="flex justify-center mb-4">
+                      <div className="p-4 bg-indigo-100 text-indigo-600 rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+                        {stat.icon}
+                      </div>
                     </div>
+                    <p className="text-4xl font-extrabold text-gray-800 group-hover:text-indigo-600 transition-colors">
+                      {stat.value}
+                    </p>
+                    <p className="text-gray-600 mt-2 font-medium">
+                      {stat.label}
+                    </p>
                   </div>
-                  <p className="text-4xl font-extrabold text-indigo-600 group-hover:text-indigo-700 transition-colors">
-                    {stat.value}
-                  </p>
-                  <p className="text-slate-600 mt-2 font-medium">
-                    {stat.label}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </div> */}
         </div>
-      </section>
+      </div>
 
       {/* Features Section */}
-      <section className="py-20 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
+      <div className="pt-40 pb-20 px-6 md:px-12 bg-[#e6f0ff]">
+        <div className="container mx-auto">
           <div className="text-center mb-16">
-            <div className="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium mb-4">
+            <div className="inline-block px-3 py-1 bg-indigo-100 rounded-full text-indigo-700 text-sm font-medium mb-4">
               Our Approach
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
+            <h2 className="text-3xl font-bold mb-4 text-gray-900">
               Why Choose{" "}
               <span className="text-indigo-600">Guidance Educare?</span>
             </h2>
-            <p className="text-slate-600 max-w-2xl mx-auto">
+            <p className="text-gray-600 max-w-2xl mx-auto">
               We combine innovative teaching methods with personalized attention
               to ensure every student achieves their academic goals.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {[
-              {
-                icon: <BookOpen size={32} />,
-                title: "Personalized Learning",
-                desc: "Adaptive study plans tailored to individual strengths and learning styles for maximum effectiveness.",
-                color: "bg-gradient-to-br from-blue-50 to-indigo-100",
-                iconBg: "bg-gradient-to-br from-blue-500 to-indigo-600",
-              },
-              {
-                icon: <UserCheck size={32} />,
-                title: "Expert Instructors",
-                desc: "Learn from top-tier educators with proven track records who are committed to your academic growth.",
-                color: "bg-gradient-to-br from-orange-50 to-amber-100",
-                iconBg: "bg-gradient-to-br from-orange-500 to-amber-600",
-              },
-              {
-                icon: <GraduationCap size={32} />,
-                title: "Guaranteed Results",
-                desc: "Our proven strategies and methodologies consistently lead to improved performance and real success.",
-                color: "bg-gradient-to-br from-emerald-50 to-teal-100",
-                iconBg: "bg-gradient-to-br from-emerald-500 to-teal-600",
-              },
-            ].map((feature, i) => (
-              <div
-                key={i}
-                className={`${feature.color} p-8 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group hover:-translate-y-2`}
-              >
-                <div className="mb-6">
-                  <div
-                    className={`${feature.iconBg} text-white p-4 rounded-xl shadow-lg inline-block`}
-                  >
-                    {feature.icon}
-                  </div>
-                </div>
-                <h3 className="text-xl font-bold mb-3">{feature.title}</h3>
-                <p className="text-slate-700">{feature.desc}</p>
-                <div className="mt-6">
-                  <Link
-                    to="/learn-more"
-                    className="text-indigo-600 font-medium flex items-center gap-1 hover:gap-2 transition-all"
-                  >
-                    Learn more <ChevronRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials Section (New) */}
-      <section className="py-20 px-6 md:px-12 bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 text-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="inline-block px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium mb-4">
-              Student Voices
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              What Our Students Say
-            </h2>
-            <p className="text-white/80 max-w-2xl mx-auto">
-              Hear from students who have transformed their academic journey
-              with Guidance Educare.
-            </p>
-          </div>
-
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Priya Sharma",
-                role: "JEE Advanced, AIR 342",
-                image: "/placeholder.svg?height=80&width=80",
-                quote:
-                  "The personalized coaching and constant support from Guidance Educare mentors helped me achieve my dream rank in JEE Advanced.",
-              },
-              {
-                name: "Rahul Verma",
-                role: "NEET, AIR 156",
-                image: "/placeholder.svg?height=80&width=80",
-                quote:
-                  "Their unique approach to difficult concepts and regular mock tests were game-changers in my NEET preparation journey.",
-              },
-              {
-                name: "Ananya Patel",
-                role: "UPSC CSE, AIR 89",
-                image: "/placeholder.svg?height=80&width=80",
-                quote:
-                  "Guidance Educare's comprehensive study material and expert guidance were instrumental in my UPSC success.",
-              },
-            ].map((testimonial, i) => (
-              <div
-                key={i}
-                className="bg-white/10 backdrop-blur-sm p-6 rounded-xl hover:bg-white/20 transition-colors"
-              >
-                <div className="flex items-center gap-4 mb-4">
-                  <img
-                    src={testimonial.image || "/placeholder.svg"}
-                    alt={testimonial.name}
-                    className="w-14 h-14 rounded-full border-2 border-white/50"
-                  />
-                  <div>
-                    <h4 className="font-bold">{testimonial.name}</h4>
-                    <p className="text-white/70 text-sm">{testimonial.role}</p>
-                  </div>
-                </div>
-                <p className="text-white/90 italic">"{testimonial.quote}"</p>
-              </div>
-            ))}
+            <FeatureCard
+              icon={<BookOpen size={32} />}
+              title="Personalized Learning"
+              description="Tailored study plans designed to meet your unique learning style and goals."
+              color="bg-gradient-to-br from-blue-500 to-indigo-600"
+            />
+            <FeatureCard
+              icon={<UserCheck size={32} />}
+              title="Expert Instructors"
+              description="Learn from seasoned educators with proven track records of student success."
+              color="bg-gradient-to-br from-orange-500 to-amber-600"
+            />
+            <FeatureCard
+              icon={<Award size={32} />}
+              title="Guaranteed Results"
+              description="Our structured approach ensures measurable improvement in your academic performance."
+              color="bg-gradient-to-br from-emerald-500 to-teal-600"
+            />
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* CTA Section (New) */}
-      <section className="py-20 px-6 md:px-12">
-        <div className="max-w-5xl mx-auto bg-gradient-to-br from-indigo-50 to-blue-50 rounded-3xl p-10 md:p-16 shadow-xl relative overflow-hidden">
-          <div className="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
-          <div className="absolute -left-10 -top-10 w-64 h-64 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-70"></div>
-
-          <div className="relative z-10 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-6">
-              Ready to Transform Your Learning Journey?
-            </h2>
-            <p className="text-slate-600 max-w-2xl mx-auto mb-8">
-              Join thousands of successful students who have achieved their
-              academic goals with Guidance Educare's personalized coaching.
-            </p>
-            <div className="flex justify-center gap-4 flex-wrap">
-              <Link
-                to="/signup"
-                className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-indigo-500/30"
-              >
-                Enroll Now
-              </Link>
-              <Link
-                to="/free-trial"
-                className="bg-white hover:bg-gray-100 text-indigo-600 border border-indigo-200 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
-              >
-                Try Free Demo Class
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Branch Information Section */}
       <div className="py-20 px-6 md:px-12">
         <div className="container mx-auto">
           <div className="bg-gradient-to-br from-[#f0f7ff] to-[#e6f0ff] rounded-3xl p-10 md:p-16 shadow-xl relative overflow-hidden border border-blue-100">
