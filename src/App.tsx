@@ -9,6 +9,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import { Courses } from "./components/Courses";
 import Profile from "./pages/Profile";
+import { Video } from "./pages/Video";
 
 import EducareGuidance from "./pages/EducareGuidance";
 import EducareAcademy from "./pages/EducareAcademy";
@@ -19,6 +20,7 @@ function App() {
       <Routes>
         <Route path="/" element={<EducareAcademy />} />
         <Route path="/academy" element={<Hero />} />
+        <Route path="/video" element={<Video />} />
         <Route
           path="/login"
           element={
