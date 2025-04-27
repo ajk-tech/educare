@@ -11,12 +11,13 @@ import Signup from "./pages/Signup";
 import Courses from "./pages/Courses"; // Make sure to import the correct component
 import Profile from "./pages/Profile";
 import { Video } from "./pages/Video";
-import CourseManagement from "./pages/CourseManagement"; // New component for admin CRUD
+
 
 import EducareGuidance from "./pages/EducareGuidance";
 import EducareAcademy from "./pages/EducareAcademy";
 import AboutPage from "./pages/About";
 import ContactPage from "./pages/ContactUs";
+import CourseManagement from "./pages/CourseManagement";
 
 function App() {
   return (
