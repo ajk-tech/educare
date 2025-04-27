@@ -6,10 +6,7 @@ interface AuthState {
   refreshToken: string | null;
   partOf: string | null;
   role: string | null;
-  setAccessToken: (token: string) => void;
-  setRefreshToken: (token: string) => void;
-  setRole: (role: string) => void;
-  setAuth: (data: {
+  setAuth: (auth: {
     userId: string;
     accessToken: string;
     refreshToken: string;
@@ -26,19 +23,35 @@ export const useAuthStore = create<AuthState>((set) => ({
   partOf: localStorage.getItem('userPartOf'),
   role: localStorage.getItem('role'),
 
-  setAccessToken: (token) => set({ accessToken: token }),
-  setRefreshToken: (token) => set({ refreshToken: token }),
-  setRole: (role) => set({ role }),
-
   setAuth: ({ userId, accessToken, refreshToken, partOf, role }) =>
-    set({ userId, accessToken, refreshToken, partOf, role }),
+    set(() => {
+      // Update localStorage
+      localStorage.setItem('userId', userId);
+      localStorage.setItem('accessToken', accessToken);
+      localStorage.setItem('refreshToken', refreshToken);
+      localStorage.setItem('userPartOf', partOf);
+      localStorage.setItem('role', role);
+      
+      // Return new state
+      return { userId, accessToken, refreshToken, partOf, role };
+    }),
 
   clearAuth: () =>
-    set({
-      userId: null,
-      accessToken: null,
-      refreshToken: null,
-      partOf: null,
-      role: null,
+    set(() => {
+      // Clear localStorage
+      localStorage.removeItem('userId');
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.removeItem('userPartOf');
+      localStorage.removeItem('role');
+      
+      // Return cleared state
+      return {
+        userId: null,
+        accessToken: null,
+        refreshToken: null,
+        partOf: null,
+        role: null,
+      };
     }),
 }));

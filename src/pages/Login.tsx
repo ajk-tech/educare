@@ -47,37 +47,31 @@ const Login: React.FC = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     
-    if (!validateForm()) return;
-
     try {
       const response = await loginMutation.mutateAsync({
         email: formData.email,
         password: formData.password,
       });
       
- 
-      
-      // Still store in localStorage for persistence
+      // Store in localStorage with consistent keys
       localStorage.setItem('accessToken', response.accessToken);
       localStorage.setItem('refreshToken', response.refreshToken);
-      localStorage.setItem('partOf', response.partOf);
+      localStorage.setItem('userPartOf', response.partOf); // Changed from 'partOf' to 'userPartOf'
+      localStorage.setItem('userId', response.id);
+      localStorage.setItem('role', response.Role);
 
-      localStorage.setItem('userId' ,response.id);
-
-      // Update auth store
+      // Update auth store with all fields
       setAuth({
-        userId  : response.id,
+        userId: response.id,
         accessToken: response.accessToken,
-        refreshToken:  response.refreshToken,
-        partOf: response.partOf ,
+        refreshToken: response.refreshToken,
+        partOf: response.partOf,
         role: response.Role,
       }); 
 
-      console.log('Store after login:', useAuthStore.getState());
-
-      
-      // Redirect to home page
-      navigate('/');
+      // Navigate to appropriate route based on partOf
+      const homeRoute = response.partOf === 'educareintegratedacademy' ? '/academy' : '/guidance';
+      navigate(homeRoute);
     } catch (error: any) {
       setErrors({
         ...errors,

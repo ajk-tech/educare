@@ -8,11 +8,21 @@ import { useProfile } from '../hooks/useProfile';
 const Navbar = () => {
   const navigate = useNavigate();
   const { profile } = useProfile();
-  const { accessToken, clearAuth } = useAuthStore();
+  const { accessToken, clearAuth, role, partOf } = useAuthStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // Debug log to check auth state
+    console.log('Auth state:', {
+      accessToken,
+      role,
+      partOf,
+      profile
+    });
+  }, [accessToken, role, partOf, profile]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -95,6 +105,14 @@ const Navbar = () => {
             <Link to="/contact" className="text-gray-700 hover:text-indigo-600">
               Contact
             </Link>
+            {role === 'ADMIN' && (
+              <Link
+                to="/admin/courses"
+                className="text-gray-700 hover:text-indigo-600 px-3 py-2 rounded-md text-sm font-medium"
+              >
+                Manage Courses
+              </Link>
+            )}
 
             {/* Auth Button */}
             {accessToken ? (
@@ -181,6 +199,14 @@ const Navbar = () => {
             >
               Contact
             </Link>
+            {role === 'ADMIN' && (
+              <Link
+                to="/admin/courses"
+                className="block px-3 py-2 rounded-md text-gray-700 hover:text-indigo-600 hover:bg-indigo-50"
+              >
+                Manage Courses
+              </Link>
+            )}
             {accessToken ? (
               <>
                 <Link

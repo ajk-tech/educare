@@ -3,13 +3,15 @@ import "./App.css";
 import { Footer } from "./components/Footer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
+import AdminRoute from "./components/AdminRoute";
 
 import Hero from "./pages/Hero";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import { Courses } from "./components/Courses";
+import Courses from "./pages/Courses"; // Make sure to import the correct component
 import Profile from "./pages/Profile";
 import { Video } from "./pages/Video";
+import CourseManagement from "./pages/CourseManagement"; // New component for admin CRUD
 
 import EducareGuidance from "./pages/EducareGuidance";
 import EducareAcademy from "./pages/EducareAcademy";
@@ -39,6 +41,11 @@ function App() {
             </PublicRoute>
           }
         />
+        {/* Add these two new routes */}
+        <Route path="/guidance/courses" element={<Courses />} />
+        <Route path="/academy/courses" element={<Courses />} />
+        
+        {/* Existing routes */}
         <Route path="/courses" element={<Courses />} />
         <Route
           path="/profile"
@@ -48,9 +55,18 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* Admin Routes */}
+        <Route
+          path="/admin/courses"
+          element={
+            <AdminRoute>
+              <CourseManagement />
+            </AdminRoute>
+          }
+        />
         <Route path="/guidance" element={<EducareGuidance />} />
         <Route path="/about" element={<AboutPage/>} />
-        <Route path ="/contact" element={<ContactPage/>} />
+        <Route path="/contact" element={<ContactPage/>} />
       </Routes>
       <Footer />
     </>
