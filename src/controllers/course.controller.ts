@@ -1,0 +1,266 @@
+
+import { Request, Response } from 'express';
+import prisma from '../config/prisma';
+import { courseSchema, videoSchema } from '../validators/course.validator';
+import cloudinary from '../config/cloudinary';
+import { Readable } from 'stream';
+
+// Helper function to upload to cloudinary
+const uploadToCloudinary = async (file: Express.Multer.File, folder: string) => {
+  return new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      { folder },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      }
+    );
+
+    const buffer = Readable.from(file.buffer);
+    buffer.pipe(uploadStream);
+  });
+};
+
+// Create a new course
+export const createCourse = async (req: Request, res: Response) => {
+  try {
+    const { success, error } = courseSchema.safeParse(req.body);
+    if (!success) {
+      throw new Error(error.message);
+    }
+
+    const { title, description, price, partOf } = req.body;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      throw new Error('User ID is required');
+    }
+
+    let thumbnailUrl = '';
+    if (req.file) {
+      const result: any = await uploadToCloudinary(req.file, 'course-thumbnails');
+      thumbnailUrl = result.secure_url;
+    }
+
+    const course = await prisma.course.create({
+      data: {
+        title,
+        //@ts-ignore
+        description,
+        price: Number(price),
+        thumbnailUrl,
+        partOf,
+        userId,
+      },
+    });
+
+    res.status(201).json(course);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Get all courses (with pagination and filters)
+export const getCourses = async (req: Request, res: Response) => {
+  try {
+    const page = Number(req.query.page) || 1;
+    const limit = Number(req.query.limit) || 10;
+    const partOf = req.query.partOf as string;
+    const search = req.query.search as string;
+
+    const skip = (page - 1) * limit;
+
+    const where = {
+      ...(partOf && { partOf }), // Filter by partOf if provided
+      ...(search && {
+        OR: [
+          { title: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    };
+
+    const [courses, total] = await Promise.all([
+      prisma.course.findMany({
+        //@ts-ignore
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        include: {
+          user: {
+            select: {
+              firstName: true,
+              lastName: true,
+            },
+          },
+          video: true,
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+      }),
+      //@ts-ignore
+      prisma.course.count({ where }),
+    ]);
+
+    res.json({
+      courses,
+      totalPages: Math.ceil(total / limit),
+      currentPage: page,
+      totalCourses: total,
+    });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Get a single course
+export const getCourse = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const course = await prisma.course.findUnique({
+      where: { id },
+      include: {
+        video: true,
+        user: {
+          select: {
+            firstName: true,
+            lastName: true,
+          },
+        },
+      },
+    });
+
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
+    res.json(course);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Update a course
+export const updateCourse = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { success, error } = courseSchema.partial().safeParse(req.body);
+    if (!success) {
+      throw new Error(error.message);
+    }
+
+    const { title, description, price, partOf } = req.body;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    let thumbnailUrl;
+    if (req.file) {
+      const result: any = await uploadToCloudinary(req.file, 'course-thumbnails');
+      thumbnailUrl = result.secure_url;
+    }
+
+    const course = await prisma.course.update({
+      where: { id },
+      data: {
+        ...(title && { title }),
+        ...(description && { description }),
+        ...(price && { price: Number(price) }),
+        ...(thumbnailUrl && { thumbnailUrl }),
+        ...(partOf && { partOf }),
+      },
+    });
+
+    res.json(course);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Delete a course
+export const deleteCourse = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id, userId },
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    await prisma.course.delete({
+      where: { id },
+    });
+
+    res.json({ message: 'Course deleted successfully' });
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Add videos to a course
+export const addVideo = async (req: Request, res: Response) => {
+  try {
+    const { courseId } = req.params;
+    const { success, error } = videoSchema.safeParse(req.body);
+    if (!success) {
+      throw new Error(error.message);
+    }
+
+    const { title, description, order } = req.body;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id: courseId, userId },
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    
+    if (!files.video || !files.video[0]) {
+      throw new Error('Video file is required');
+    }
+
+    // Upload video to cloudinary
+    const videoResult: any = await uploadToCloudinary(files.video[0], 'course-videos');
+    
+    let thumbnailUrl = '';
+    if (files.thumbnail && files.thumbnail[0]) {
+      const thumbnailResult: any = await uploadToCloudinary(files.thumbnail[0], 'video-thumbnails');
+      thumbnailUrl = thumbnailResult.secure_url;
+    }
+
+    const video = await prisma.video.create({
+      data: {
+        title,
+        description,
+        videoUrl: videoResult.secure_url,
+        //@ts-ignore
+        thumbnailUrl,
+        order: Number(order),
+        courseId,
+      },
+    });
+
+    res.status(201).json(video);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+

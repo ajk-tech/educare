@@ -1,0 +1,39 @@
+
+import express from 'express';
+import { 
+  createCourse, 
+  getCourses, 
+  getCourse, 
+  updateCourse, 
+  deleteCourse,
+  addVideo 
+} from '../controllers/course.controller';
+import authMiddleware from '../middleware/auth.middleware';
+import { uploadSingle, uploadVideoWithThumbnail } from '../config/multer';
+
+const courseRouter = express.Router();
+
+// Apply auth middleware to all routes
+//@ts-ignore
+courseRouter.use(authMiddleware);
+
+// Course routes
+courseRouter.post('/courses', uploadSingle, createCourse);
+courseRouter.get('/courses', getCourses);
+//@ts-ignore
+courseRouter.get('/courses/:id', getCourse);
+//@ts-ignore
+courseRouter.put('/courses/:id', uploadSingle, updateCourse);
+//@ts-ignore
+courseRouter.delete('/courses/:id', deleteCourse);
+
+// Video routes
+courseRouter.post(
+  '/courses/:courseId/videos', 
+  uploadVideoWithThumbnail,
+  //@ts-ignore
+  addVideo
+);
+
+export default courseRouter;
+

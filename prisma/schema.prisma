@@ -27,11 +27,26 @@ model User {
 }
 
 model Course {
-  id        String  @id @default(uuid())
-  title     String
-  userId    String
-  partOf    Team    @default(educareguidance)
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String   @id @default(uuid())
+  title        String
+  description  String
+  thumbnailUrl String?
+  price        Float
+  userId       String
+  video        Video[]
+  partOf       Team     @default(educareguidance)
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Video {
+   id       String @id @default(uuid())
+   courseId  String
+   title    String 
+   course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+   description String
+   videoUrl  String 
 }
 
 enum Role {
