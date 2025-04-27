@@ -13,6 +13,8 @@ import { Video } from "./pages/Video";
 
 import EducareGuidance from "./pages/EducareGuidance";
 import EducareAcademy from "./pages/EducareAcademy";
+import AboutPage from "./pages/About";
+import ContactPage from "./pages/ContactUs";
 
 function App() {
   return (
@@ -47,6 +49,8 @@ function App() {
           }
         />
         <Route path="/guidance" element={<EducareGuidance />} />
+        <Route path="/about" element={<AboutPage/>} />
+        <Route path ="/contact" element={<ContactPage/>} />
       </Routes>
       <Footer />
     </>
