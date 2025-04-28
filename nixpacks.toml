@@ -4,12 +4,9 @@ cmds = ['npm install -g npm@latest']
 
 [phases.install]
 cmds = ['npm install --production=false']
-path = "backend"
 
 [phases.build]
 cmds = ['npm run build']
-path = "backend"
 
 [start]
 cmd = 'npm run start'
-path = "backend"
