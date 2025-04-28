@@ -42,16 +42,25 @@ export default function CourseDetails() {
         });
         
         setCourse({
+          //@ts-ignore
           id: response.data.id,
+          //@ts-ignore
           title: response.data.title,
+          //@ts-ignore
           description: response.data.description,
+            //@ts-ignore
           price: response.data.price,
+          //@ts-ignore
           thumbnailUrl: response.data.thumbnailUrl,
+          //@ts-ignore
           user: response.data.user,
+          //@ts-ignore
           video: response.data.video || [] // Ensure video is always an array
         });
-
+        // Set the first video as selected if there are videos
+        //@ts-ignore
         if (response.data.video?.length > 0) {
+          //@ts-ignore
           setSelectedVideo(response.data.video[0]);
         }
       } catch (err) {
