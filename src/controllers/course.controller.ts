@@ -329,7 +329,7 @@ export const updateVideo = async (req: Request, res: Response) => {
     }
 
     // Check if video exists and belongs to the course
-    const existingVideo = existingCourse.video.find(v => v.id === videoId);
+    const existingVideo = existingCourse.video.find((v:any) => v.id === videoId);
     if (!existingVideo) {
       return res.status(404).json({ error: 'Video not found' });
     }
@@ -375,7 +375,7 @@ export const deleteVideo = async (req: Request, res: Response) => {
     }
 
     // Check if video exists and belongs to the course
-    const existingVideo = existingCourse.video.find(v => v.id === videoId);
+    const existingVideo = existingCourse.video.find((v:any) => v.id === videoId);
     if (!existingVideo) {
       return res.status(404).json({ error: 'Video not found' });
     }
