@@ -1,11 +1,15 @@
 [phases.setup]
 nixPkgs = ['nodejs_20']
+cmds = ['npm install -g npm@latest']
 
 [phases.install]
-cmds = ['npm install']
+cmds = ['npm install --production=false']
+path = "backend"
 
 [phases.build]
 cmds = ['npm run build']
+path = "backend"
 
 [start]
-cmd = 'npm run dev'
+cmd = 'npm run start'
+path = "backend"
