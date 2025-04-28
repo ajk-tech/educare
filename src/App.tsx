@@ -11,13 +11,13 @@ import Signup from "./pages/Signup";
 import Courses from "./pages/Courses"; // Make sure to import the correct component
 import Profile from "./pages/Profile";
 import { Video } from "./pages/Video";
-
-
 import EducareGuidance from "./pages/EducareGuidance";
 import EducareAcademy from "./pages/EducareAcademy";
 import AboutPage from "./pages/About";
 import ContactPage from "./pages/ContactUs";
 import CourseManagement from "./pages/CourseManagement";
+import VideoManagement from "./pages/VideoManagement";
+import CourseDetails from './pages/CourseDetails';
 
 function App() {
   return (
@@ -65,9 +65,18 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route
+          path="/courses/:courseId/videos"
+          element={
+            <AdminRoute>
+              <VideoManagement />
+            </AdminRoute>
+          }
+        />
         <Route path="/guidance" element={<EducareGuidance />} />
         <Route path="/about" element={<AboutPage/>} />
         <Route path="/contact" element={<ContactPage/>} />
+        <Route path="/courses/:courseId" element={<CourseDetails />} />
       </Routes>
       <Footer />
     </>

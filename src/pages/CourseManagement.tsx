@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
-import { useAuthStore } from '../store/authStore';
 import { useNavigate } from 'react-router-dom';
+import { useAuthStore } from '../store/authStore';
+import { useCourseOperations } from '../hooks/useCourseOperations';
 
 interface Course {
   id: string;
@@ -22,15 +22,19 @@ interface PaginatedResponse {
 const CourseManagement = () => {
   const { accessToken } = useAuthStore();
   const navigate = useNavigate();
-  
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    useCoursesQuery,
+    createCourseMutation,
+    updateCourseMutation,
+    deleteCourseMutation
+  } = useCourseOperations(accessToken!);
+
   const [pagination, setPagination] = useState({
     currentPage: 1,
     totalPages: 1,
     totalCourses: 0
   });
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -38,93 +42,49 @@ const CourseManagement = () => {
     partOf: 'educareguidance',
     thumbnail: null as File | null
   });
+
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
 
-  const fetchCourses = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const response = await axios.get<PaginatedResponse>(
-        `http://localhost:3000/api/courses?page=${pagination.currentPage}`,
-        {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        }
-      );
-      if (response.data && Array.isArray(response.data.courses)) {
-        setCourses(response.data.courses);
-        setPagination({
-          currentPage: response.data.currentPage,
-          totalPages: response.data.totalPages,
-          totalCourses: response.data.totalCourses
-        });
-      } else {
-        throw new Error('Invalid data format');
-      }
-    } catch (err) {
-      console.error('Error fetching courses:', err);
-      setError('Failed to load courses. Please try again later.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  // Use the query
+  const { data, isLoading, error } = useCoursesQuery(pagination.currentPage);
 
+  // Update pagination when data changes
   useEffect(() => {
-    fetchCourses();
-  }, [pagination.currentPage]);
+    if (data) {
+      setPagination({
+        currentPage: data.currentPage,
+        totalPages: data.totalPages,
+        totalCourses: data.totalCourses
+      });
+    }
+  }, [data]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const formDataToSend = new FormData();
-    Object.entries(formData).forEach(([key, value]) => {
-      if (value !== null) {
-        formDataToSend.append(key, value);
-      }
-    });
 
     try {
       if (editingId) {
-        await axios.put(
-          `http://localhost:3000/api/courses/${editingId}`,
-          formDataToSend,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'Content-Type': 'multipart/form-data'
-            }
-          }
-        );
+        await updateCourseMutation.mutateAsync({
+          id: editingId,
+          formData
+        });
       } else {
-        await axios.post(
-          'http://localhost:3000/api/courses',
-          formDataToSend,
-          {
-            headers: {
-              Authorization: `Bearer ${accessToken}`,
-              'Content-Type': 'multipart/form-data'
-            }
-          }
-        );
+        await createCourseMutation.mutateAsync(formData);
       }
       resetForm();
-      fetchCourses();
       setShowForm(false);
     } catch (err) {
       console.error('Error saving course:', err);
-      setError('Failed to save course.');
     }
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this course?')) {
       try {
-        await axios.delete(`http://localhost:3000/api/courses/${id}`, {
-          headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        fetchCourses();
+        await deleteCourseMutation.mutateAsync(id);
       } catch (err) {
         console.error('Error deleting course:', err);
-        setError('Failed to delete course.');
       }
     }
   };
@@ -197,13 +157,13 @@ const CourseManagement = () => {
             <div className="text-center border-l border-r border-gray-200">
               <p className="text-gray-500 text-sm uppercase font-medium">Educare Guidance</p>
               <p className="text-2xl font-bold text-gray-800">
-                {courses.filter(c => c.partOf === 'educareguidance').length}
+                {data?.courses.filter((c: Course) => c.partOf === 'educareguidance').length || 0}
               </p>
             </div>
             <div className="text-center">
               <p className="text-gray-500 text-sm uppercase font-medium">Integrated Academy</p>
               <p className="text-2xl font-bold text-gray-800">
-                {courses.filter(c => c.partOf === 'educareintegratedacademy').length}
+                {data?.courses.filter((c: Course) => c.partOf === 'educareintegratedacademy').length || 0}
               </p>
             </div>
           </div>
@@ -216,7 +176,7 @@ const CourseManagement = () => {
               <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
               </svg>
-              {error}
+              {error instanceof Error ? error.message : String(error)}
             </div>
           </div>
         )}
@@ -294,12 +254,25 @@ const CourseManagement = () => {
               <div className="mt-6 flex gap-4">
                 <button
                   type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-md transition flex items-center"
+                  disabled={createCourseMutation.isPending || updateCourseMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-6 rounded-md flex items-center transition disabled:opacity-50"
                 >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                  </svg>
-                  {editingId ? 'Update Course' : 'Create Course'}
+                  {(createCourseMutation.isPending || updateCourseMutation.isPending) ? (
+                    <>
+                      <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      {editingId ? 'Updating...' : 'Creating...'}
+                    </>
+                  ) : (
+                    <>
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      {editingId ? 'Update Course' : 'Create Course'}
+                    </>
+                  )}
                 </button>
                 <button
                   type="button"
@@ -321,7 +294,7 @@ const CourseManagement = () => {
           <div className="border-b border-gray-200 px-6 py-4 flex justify-between items-center">
             <h3 className="text-lg font-medium text-gray-900">All Courses</h3>
             <p className="text-gray-500 text-sm">
-              Showing {courses.length} of {pagination.totalCourses} courses
+              Showing {data?.courses.length} of {pagination.totalCourses} courses
             </p>
           </div>
           
@@ -329,7 +302,7 @@ const CourseManagement = () => {
             <div className="flex justify-center items-center h-64">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             </div>
-          ) : courses.length === 0 ? (
+          ) :data?.courses.length === 0 ? (
             <div className="flex flex-col items-center justify-center p-12 text-center">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
@@ -351,7 +324,7 @@ const CourseManagement = () => {
             </div>
           ) : (
             <div className="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 p-6">
-              {courses.map((course) => (
+              {data?.courses.map((course) => (
                 <div key={course.id} className="border border-gray-200 rounded-lg overflow-hidden flex flex-col transition hover:shadow-lg">
                   <div className="relative">
                     {course.thumbnailUrl ? (
@@ -393,6 +366,15 @@ const CourseManagement = () => {
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                       </svg>
                       Edit
+                    </button>
+                    <button
+                      onClick={() => navigate(`/courses/${course.id}/videos`)}
+                      className="bg-white border border-green-300 hover:bg-green-50 text-green-600 py-1 px-3 rounded flex items-center text-sm font-medium transition"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      Manage Videos
                     </button>
                     <button
                       onClick={() => handleDelete(course.id)}

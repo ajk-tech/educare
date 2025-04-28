@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 
 interface Course {
@@ -27,6 +27,7 @@ export default function Courses() {
   const [searchTerm, setSearchTerm] = useState('');
   const { accessToken } = useAuthStore();
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Determine which courses to show based on the current route
   const isGuidancePage = location.pathname.includes('/guidance/courses');
@@ -106,7 +107,8 @@ export default function Courses() {
           filteredCourses.map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 overflow-hidden"
+              className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 overflow-hidden cursor-pointer"
+              onClick={() => navigate(`/courses/${course.id}`)}
             >
               <img
                 src={course.thumbnailUrl || '/default-course-image.jpg'}
