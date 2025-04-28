@@ -7,9 +7,26 @@ import { Readable } from 'stream';
 
 // Helper function to upload to cloudinary
 const uploadToCloudinary = async (file: Express.Multer.File, folder: string) => {
+  // Validate file mime type
+  const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime'];
+  
+  if (folder.includes('thumbnail') || folder === 'course-thumbnails') {
+    if (!allowedImageTypes.includes(file.mimetype)) {
+      throw new Error('Invalid image file. Supported formats: JPEG, PNG, WebP, GIF');
+    }
+  } else if (folder === 'course-videos') {
+    if (!allowedVideoTypes.includes(file.mimetype)) {
+      throw new Error('Invalid video file. Supported formats: MP4, WebM, QuickTime');
+    }
+  }
+
   return new Promise((resolve, reject) => {
     const uploadStream = cloudinary.uploader.upload_stream(
-      { folder },
+      { 
+        folder,
+        resource_type: folder === 'course-videos' ? 'video' : 'image'
+      },
       (error, result) => {
         if (error) return reject(error);
         resolve(result);
@@ -251,14 +268,123 @@ export const addVideo = async (req: Request, res: Response) => {
         title,
         description,
         videoUrl: videoResult.secure_url,
-        //@ts-ignore
-        thumbnailUrl,
+        thumbnailUrl: thumbnailUrl || null, // Make it optional
         order: Number(order),
         courseId,
       },
     });
 
     res.status(201).json(video);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Get videos for a course
+export const getVideos = async (req: Request, res: Response) => {
+  try {
+    const { courseId } = req.params;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id: courseId, userId },
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    const videos = await prisma.video.findMany({
+      where: { courseId },
+     
+    });
+
+    res.json(videos);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Update video
+export const updateVideo = async (req: Request, res: Response) => {
+  try {
+    const { courseId, videoId } = req.params;
+    const { success, error } = videoSchema.partial().safeParse(req.body);
+    if (!success) {
+      throw new Error(error.message);
+    }
+
+    const { title, description, order } = req.body;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id: courseId, userId },
+      include: { video: true }
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    // Check if video exists and belongs to the course
+    const existingVideo = existingCourse.video.find(v => v.id === videoId);
+    if (!existingVideo) {
+      return res.status(404).json({ error: 'Video not found' });
+    }
+
+    let thumbnailUrl = existingVideo.thumbnailUrl;
+    const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+    
+    if (files.thumbnail && files.thumbnail[0]) {
+      const thumbnailResult: any = await uploadToCloudinary(files.thumbnail[0], 'video-thumbnails');
+      thumbnailUrl = thumbnailResult.secure_url;
+    }
+
+    const video = await prisma.video.update({
+      where: { id: videoId },
+      data: {
+        ...(title && { title }),
+        ...(description && { description }),
+        ...(order && { order: Number(order) }),
+        ...(thumbnailUrl && { thumbnailUrl }),
+      },
+    });
+
+    res.json(video);
+  } catch (error: any) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// Delete video
+export const deleteVideo = async (req: Request, res: Response) => {
+  try {
+    const { courseId, videoId } = req.params;
+    const userId = req.user?.id;
+
+    // Check if course exists and belongs to user
+    const existingCourse = await prisma.course.findFirst({
+      where: { id: courseId, userId },
+      include: { video: true }
+    });
+
+    if (!existingCourse) {
+      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    }
+
+    // Check if video exists and belongs to the course
+    const existingVideo = existingCourse.video.find(v => v.id === videoId);
+    if (!existingVideo) {
+      return res.status(404).json({ error: 'Video not found' });
+    }
+
+    await prisma.video.delete({
+      where: { id: videoId },
+    });
+
+    res.json({ message: 'Video deleted successfully' });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
   }

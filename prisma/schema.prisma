@@ -41,12 +41,14 @@ model Course {
 }
 
 model Video {
-   id       String @id @default(uuid())
-   courseId  String
-   title    String 
-   course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-   description String
-   videoUrl  String 
+   id           String   @id @default(uuid())
+   courseId     String
+   title        String 
+   course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+   description  String
+   videoUrl     String
+   thumbnailUrl String?
+   order        Int
 }
 
 enum Role {

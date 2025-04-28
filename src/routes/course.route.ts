@@ -6,7 +6,10 @@ import {
   getCourse, 
   updateCourse, 
   deleteCourse,
-  addVideo 
+  addVideo,
+  getVideos,
+  updateVideo,
+  deleteVideo
 } from '../controllers/course.controller';
 import authMiddleware from '../middleware/auth.middleware';
 import { uploadSingle, uploadVideoWithThumbnail } from '../config/multer';
@@ -33,6 +36,25 @@ courseRouter.post(
   uploadVideoWithThumbnail,
   //@ts-ignore
   addVideo
+);
+
+courseRouter.get(
+  '/courses/:courseId/videos',
+  //@ts-ignore
+  getVideos
+);
+
+courseRouter.put(
+  '/courses/:courseId/videos/:videoId',
+  uploadVideoWithThumbnail,
+  //@ts-ignore
+  updateVideo
+);
+
+courseRouter.delete(
+  '/courses/:courseId/videos/:videoId',
+  //@ts-ignore
+  deleteVideo
 );
 
 export default courseRouter;
