@@ -20,7 +20,8 @@
   },
   "scripts": {
     "dev": "node dist/app.js",
-    "build": "tsc"
+    "build": "tsc",
+    "start": "node dist/app.js"
   },
   "devDependencies": {
     "@types/ms": "^2.1.0",
