@@ -19,6 +19,7 @@ import ContactPage from "./pages/ContactUs";
 import CourseManagement from "./pages/CourseManagement";
 import VideoManagement from "./pages/VideoManagement";
 import CourseDetails from './pages/CourseDetails';
+import ComingSoonPage from "./pages/Coming-soon";
 
 function App() {
   return (
@@ -111,6 +112,7 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route path="*" element={<ComingSoonPage />} />
       </Routes>
       <Footer />
     </>
