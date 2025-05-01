@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import PaymentButton from '../components/PaymentButton';
 
 interface Course {
   id: string;
@@ -14,10 +15,11 @@ interface Course {
     firstName: string;
     lastName: string;
   };
-  user?: {  // Add this as an alternative
+  user?: {
     firstName: string;
     lastName: string;
   };
+  hasAccess?: boolean;
 }
 
 export default function Courses() {
@@ -25,6 +27,7 @@ export default function Courses() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [enrolledCourses, setEnrolledCourses] = useState<string[]>([]);
   const { accessToken } = useAuthStore();
   const location = useLocation();
   const navigate = useNavigate();
@@ -37,7 +40,7 @@ export default function Courses() {
     const fetchCourses = async () => {
       try {
         setIsLoading(true);
-        console.log('Fetching courses for:', partOf); // Add this for debugging
+        console.log('Fetching courses for:', partOf);
         const response = await axios.get<{ courses: Course[] }>(`http://localhost:3000/api/courses`, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
@@ -48,7 +51,7 @@ export default function Courses() {
           },
         });
 
-        console.log('API Response:', response.data); // Add this for debugging
+        console.log('API Response:', response.data);
         setCourses(response.data.courses);
       } catch (err) {
         console.error('Error fetching courses:', err);
@@ -58,7 +61,26 @@ export default function Courses() {
       }
     };
 
-    fetchCourses();
+    const fetchEnrollments = async () => {
+      try {
+        const response = await axios.get(`http://localhost:3000/api/enrollments`, {
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+          },
+        });
+        
+        // Extract course IDs from enrollments
+        const enrolledCourseIds = response.data.map((course: any) => course.id);
+        setEnrolledCourses(enrolledCourseIds);
+      } catch (err) {
+        console.error('Error fetching enrollments:', err);
+      }
+    };
+
+    if (accessToken) {
+      fetchCourses();
+      fetchEnrollments();
+    }
   }, [partOf, searchTerm, accessToken]);
 
   const filteredCourses = courses.filter((course) =>
@@ -76,6 +98,15 @@ export default function Courses() {
     return 'Unknown Instructor';
   };
 
+  const handleCourseClick = (courseId: string) => {
+    navigate(`/courses/${courseId}`);
+  };
+
+  const handlePaymentSuccess = () => {
+    // Refresh the enrollments and courses
+    window.location.reload();
+  };
+
   if (isLoading) {
     return <div className="text-center py-10">Loading courses...</div>;
   }
@@ -85,7 +116,7 @@ export default function Courses() {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 mb-20"> {/* Added mb-20 for bottom margin */}
+    <div className="container mx-auto px-4 py-8 mb-20">
       <h1 className="text-3xl font-bold mb-8">
         {isGuidancePage ? 'Guidance Courses' : 'Academy Courses'}
       </h1>
@@ -107,34 +138,57 @@ export default function Courses() {
           filteredCourses.map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 overflow-hidden cursor-pointer"
-              onClick={() => navigate(`/courses/${course.id}`)}
+              className="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition duration-300 overflow-hidden"
             >
-              <img
-                src={course.thumbnailUrl || '/default-course-image.jpg'}
-                alt={course.title}
-                className="w-full h-52 object-cover rounded-t-2xl"
-              />
-              <div className="p-6 space-y-4">
-                <div className="flex justify-between items-start">
-                  <h2 className="text-xl font-semibold text-gray-800">
-                    {course.title}
-                  </h2>
-                  <span className="text-lg font-bold text-blue-600">
-                    ₹{course.price}
-                  </span>
+              <div 
+                className="cursor-pointer"
+                onClick={() => handleCourseClick(course.id)}
+              >
+                <img
+                  src={course.thumbnailUrl || '/default-course-image.jpg'}
+                  alt={course.title}
+                  className="w-full h-52 object-cover rounded-t-2xl"
+                />
+                <div className="p-6 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <h2 className="text-xl font-semibold text-gray-800">
+                      {course.title}
+                    </h2>
+                    <span className="text-lg font-bold text-blue-600">
+                      ₹{course.price}
+                    </span>
+                  </div>
+                  <p className="text-sm text-gray-500">
+                    Instructor: {getInstructorName(course)}
+                  </p>
+                  <p className="text-gray-600">{course.description}</p>
                 </div>
-                <p className="text-sm text-gray-500">
-                  Instructor: {getInstructorName(course)}
-                </p>
-                <p className="text-gray-600">{course.description}</p>
+              </div>
+              <div className="px-6 pb-6">
                 <div className="flex justify-end">
-                  <button
-                    onClick={() => {/* Implement enrollment logic */}}
-                    className="bg-blue-600 text-white hover:bg-blue-700 px-5 py-2 rounded-full text-sm font-medium shadow-sm transition duration-200"
-                  >
-                    Enroll Now
-                  </button>
+                  {enrolledCourses.includes(course.id) ? (
+                    <button
+                      onClick={() => handleCourseClick(course.id)}
+                      className="bg-green-600 text-white px-5 py-2 rounded-full text-sm font-medium shadow-sm transition duration-200"
+                    >
+                      View Course
+                    </button>
+                  ) : (
+                    <div className="flex flex-col items-end">
+                      <PaymentButton 
+                        courseId={course.id} 
+                        amount={course.price} 
+                        title={course.title}
+                        onSuccess={handlePaymentSuccess}
+                      />
+                      <button
+                        onClick={() => handleCourseClick(course.id)}
+                        className="mt-2 text-blue-600 hover:text-blue-800 text-sm"
+                      >
+                        View Details
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

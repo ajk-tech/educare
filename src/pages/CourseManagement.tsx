@@ -12,13 +12,6 @@ interface Course {
   partOf: string;
 }
 
-interface PaginatedResponse {
-  courses: Course[];
-  totalPages: number;
-  currentPage: number;
-  totalCourses: number;
-}
-
 const CourseManagement = () => {
   const { accessToken } = useAuthStore();
   const navigate = useNavigate();
