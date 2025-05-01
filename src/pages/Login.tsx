@@ -27,22 +27,22 @@ const Login: React.FC = () => {
   });
   const [errors, setErrors] = useState<LoginFormErrors>({});
 
-  const validateForm = (): boolean => {
-    const newErrors: LoginFormErrors = {};
+  // const validateForm = (): boolean => {
+  //   const newErrors: LoginFormErrors = {};
 
-    if (!formData.email) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Email is invalid';
-    }
+  //   if (!formData.email) {
+  //     newErrors.email = 'Email is required';
+  //   } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+  //     newErrors.email = 'Email is invalid';
+  //   }
 
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    }
+  //   if (!formData.password) {
+  //     newErrors.password = 'Password is required';
+  //   }
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  //   setErrors(newErrors);
+  //   return Object.keys(newErrors).length === 0;
+  // };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

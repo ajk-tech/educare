@@ -15,11 +15,11 @@ interface SignupResponse {
   accessToken: string;
   refreshToken: string;
 }
-const API_URL = 'http://localhost:3000/api/auth'; 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 export const useSignupMutation = () => {
   return useMutation({
     mutationFn: async (data: SignupData) => {
-      const response = await axios.post<SignupResponse>(`${API_URL}/signup`, {
+      const response = await axios.post<SignupResponse>(`${API_URL}/auth/signup`, {
         ...data,
         role: 'USER',
         partOf: data.category === 'guidance' ? 'educareguidance' : 'educareintegratedacademy'

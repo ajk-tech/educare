@@ -1,7 +1,7 @@
 {
-  "name": "client",
+  "name": "educare-frontend",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,9 +14,6 @@
     "@heroicons/react": "^2.2.0",
     "@tailwindcss/vite": "^4.0.9",
     "@tanstack/react-query": "^5.69.0",
-    "@types/axios": "^0.9.36",
-    "@types/react-query": "^1.2.8",
-    "@types/react-router-dom": "^5.3.3",
     "axios": "^1.8.4",
     "jwt-decode": "^4.0.0",
     "lucide-react": "^0.483.0",
@@ -26,7 +23,6 @@
     "react-router-dom": "^7.2.0",
     "react-toastify": "^11.0.5",
     "recoil": "^0.7.7",
-    "tailwind": "^4.0.0",
     "tailwindcss": "^4.0.9",
     "zustand": "^5.0.3"
   },
@@ -34,6 +30,8 @@
     "@eslint/js": "^9.21.0",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@types/react-query": "^1.2.8",
+    "@types/react-router-dom": "^5.3.3",
     "@vitejs/plugin-react": "^4.3.4",
     "eslint": "^9.21.0",
     "eslint-plugin-react-hooks": "^5.1.0",
@@ -42,5 +40,8 @@
     "typescript": "~5.7.2",
     "typescript-eslint": "^8.24.1",
     "vite": "^6.2.6"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }

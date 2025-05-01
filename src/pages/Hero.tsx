@@ -5,7 +5,7 @@ import {
   UserCheck,
   Award,
   ChevronRight,
-  Users,
+
   MapPin,
 } from "lucide-react";
 import Navbar from "../components/Navbar";

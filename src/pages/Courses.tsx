@@ -70,6 +70,7 @@ export default function Courses() {
         });
         
         // Extract course IDs from enrollments
+        //@ts-ignore
         const enrolledCourseIds = response.data.map((course: any) => course.id);
         setEnrolledCourses(enrolledCourseIds);
       } catch (err) {

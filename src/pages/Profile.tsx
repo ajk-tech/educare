@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProfile } from '../hooks/useProfile';
-import { useAuthStore } from '../store/authStore';
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -11,7 +10,7 @@ const Profile = () => {
     isError, 
     error, 
     updateProfile, 
-    isUpdating 
+
   } = useProfile();
   
   const [isEditing, setIsEditing] = useState(false);
@@ -107,6 +106,7 @@ const Profile = () => {
                   </svg>
                 </div>
                 <div className="ml-3">
+                  {/* @ts-ignore */}
                   <p className="text-sm text-red-700">{error as string}</p>
                 </div>
               </div>
