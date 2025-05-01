@@ -10,8 +10,15 @@ import {
   Users,
   MapPin,
 } from "lucide-react";
+import { useAuthStore } from "../store/authStore";
 
 const EducareAcademy: React.FC = () => {
+  const {partOf} = useAuthStore();
+  
+
+  
+
+
   return (
     <div className="font-sans bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800 min-h-screen">
       <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-indigo-600 via-indigo-500 to-blue-500 -z-10"></div>
@@ -46,13 +53,24 @@ const EducareAcademy: React.FC = () => {
                 >
                   Get Started{" "}
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-                <Link
-                  to="/courses"
+                </Link> 
+                {
+                  partOf === "educareguidance"  ? <Link
+                  to="guidance/courses"
                   className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
                 >
                   Explore Courses
-                </Link>
+                </Link> :
+                <Link
+                to="academy/courses"
+                className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
+              >
+                Explore Courses
+              </Link>
+                  
+                  
+                }
+              
               </div>
             </div>
             <div className="relative">
