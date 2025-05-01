@@ -21,10 +21,14 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 const app = express();
+const allowedOrigins = [
+  "https://educare-ekza-m2i8xpj0c-ratnadeep2ks-projects.vercel.app",
+  "http://localhost:3000", 
+];
 
 // Configure CORS
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173', // adjust as needed
+  origin: process.env.FRONTEND_URL || 'http://localhost:5173' || allowedOrigins , // adjust as needed
   credentials: true
 }));
 
