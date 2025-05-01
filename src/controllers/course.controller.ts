@@ -142,7 +142,7 @@ export const getCourses = async (req: Request, res: Response) => {
     const enrolledCourseIds = new Set(enrollments.map(e => e.courseId));
 
     // Add hasAccess flag to each course
-    const coursesWithAccess = courses.map(course => ({
+    const coursesWithAccess = courses.map((course : any): any  => ({
       ...course,
       hasAccess: course.userId === userId || enrolledCourseIds.has(course.id)
     }));
@@ -204,7 +204,7 @@ export const getCourse = async (req: Request, res: Response) => {
     if (!hasAccess) {
       const restrictedCourse = {
         ...course,
-        video: course.video.map(video => ({
+        video: course.video.map((video: any) => ({
           ...video,
           videoUrl: null, // Hide video URL
         })),
