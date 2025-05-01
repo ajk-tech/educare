@@ -25,11 +25,11 @@ interface SignupFormErrors {
 
 const Signup: React.FC = () => {
   const navigate = useNavigate();
-  const { accessToken } = useAuthStore();
+  const { accessToken, setAuth } = useAuthStore();
   
   useEffect(() => {
     if (accessToken) {
-      navigate('/profile');
+      navigate('/');
     }
   }, [accessToken, navigate]);
 
@@ -125,13 +125,29 @@ const Signup: React.FC = () => {
         password: formData.password,
         category: formData.category
       });
-
-      // Store tokens
+      
+      // Store tokens in localStorage
       localStorage.setItem('accessToken', response.accessToken);
       localStorage.setItem('refreshToken', response.refreshToken);
+      localStorage.setItem('userPartOf', response.partOf);
+      localStorage.setItem('userId', response.id);
+      localStorage.setItem('role', 'USER'); // Default role for new signups
       
-      // Redirect to home page
-      navigate('/');
+      // Update auth store with all fields
+      setAuth({
+        userId: response.id,
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+        partOf: response.partOf,
+        role: 'USER'
+      });
+      
+      // Redirect to appropriate route based on partOf
+      if (response.partOf === 'educareintegratedacademy') {
+        navigate('/academy');
+      } else {
+        navigate('/guidance');
+      }
     } catch (error: any) {
       setErrors({
         ...errors,

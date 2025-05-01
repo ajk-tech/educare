@@ -10,6 +10,7 @@ interface SignupData {
 }
 
 interface SignupResponse {
+  id: string;
   partOf: string;
   accessToken: string;
   refreshToken: string;

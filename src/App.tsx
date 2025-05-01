@@ -24,7 +24,7 @@ function App() {
     <>
       <Routes>
         <Route path="/" element={<EducareAcademy />} />
-        <Route path="/academy" element={<Hero />} />
+        <Route path="/academy" element={<EducareGuidance />} />
         <Route path="/video" element={<Video />} />
         <Route
           path="/login"
@@ -73,7 +73,7 @@ function App() {
             </AdminRoute>
           }
         />
-        <Route path="/guidance" element={<EducareGuidance />} />
+        <Route path="/guidance" element={< Hero />} />
         <Route path="/about" element={<AboutPage/>} />
         <Route path="/contact" element={<ContactPage/>} />
         <Route path="/courses/:courseId" element={<CourseDetails />} />

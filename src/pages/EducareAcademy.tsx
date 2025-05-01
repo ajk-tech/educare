@@ -13,8 +13,8 @@ import {
 import { useAuthStore } from "../store/authStore";
 
 const EducareAcademy: React.FC = () => {
-  const {partOf} = useAuthStore();
-  
+  const {partOf, accessToken} = useAuthStore();
+
 
   
 
@@ -48,12 +48,12 @@ const EducareAcademy: React.FC = () => {
 
               <div className="flex gap-4 flex-wrap">
                 <Link
-                  to="/login"
+                  to={accessToken ? "/profile" : "/login"}
                   className="bg-blue-400 hover:bg-blue-200 text-white hover:text-blue-700 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-orange-500/30 flex items-center gap-2 group"
                 >
                   Get Started{" "}
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link> 
+                </Link>
                 {
                   partOf === "educareguidance"  ? <Link
                   to="guidance/courses"
@@ -282,7 +282,8 @@ const EducareAcademy: React.FC = () => {
               <Link
                 to="/signup"
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-indigo-500/30"
-              >
+              > 
+             
                 Enroll Now
               </Link>
               <Link

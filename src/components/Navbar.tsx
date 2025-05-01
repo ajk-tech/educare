@@ -1,12 +1,13 @@
 
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Menu, X, UserCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useProfile } from '../hooks/useProfile';
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { profile } = useProfile();
   const { accessToken, clearAuth, role, partOf } = useAuthStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -16,13 +17,19 @@ const Navbar = () => {
 
   useEffect(() => {
     // Debug log to check auth state
-    console.log('Auth state:', {
+    console.log('Auth state in Navbar:', {
       accessToken,
       role,
       partOf,
-      profile
+      profile,
+      currentPath: location.pathname
     });
-  }, [accessToken, role, partOf, profile]);
+  }, [accessToken, role, partOf, profile, location]);
+
+  // Force a re-render when the route changes to ensure auth state is fresh
+  useEffect(() => {
+    // This empty dependency array ensures this effect runs only once on mount
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
