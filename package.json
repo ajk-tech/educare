@@ -23,6 +23,9 @@
     "dev": "node dist/app.js",
     "build": "tsc"
   },
+  "engines": {
+    "node": ">=18.18.0"
+  },
   "devDependencies": {
     "@types/ms": "^2.1.0",
     "@types/multer": "^1.4.12",
