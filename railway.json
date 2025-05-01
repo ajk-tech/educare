@@ -1,3 +1,4 @@
 {
-   "buildCommand": "npm ci --prefer-offline"
+  "buildCommand": "npm install --package-lock-only && npm ci",
+  "installCommand": "npm install --package-lock-only"
 }
