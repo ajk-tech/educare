@@ -1,4 +1,12 @@
 {
-  "buildCommand": "npm install --package-lock-only && npm ci",
-  "installCommand": "npm install --package-lock-only"
+    "$schema": "https://railway.app/railway.schema.json",
+    "build": {
+      "builder": "DOCKERFILE",
+      "dockerfile": "Dockerfile"
+    },
+    "deploy": {
+      "startCommand": "node dist/app.js",
+      "restartPolicyType": "ON_FAILURE",
+      "restartPolicyMaxRetries": 10
+    }
 }

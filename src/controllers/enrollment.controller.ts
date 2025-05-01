@@ -72,7 +72,8 @@ export const getEnrolledCourses = async (req: Request, res: Response) => {
         },
       });
 
-      const courses = enrollments.map(enrollment => ({
+      // Fix the type error by adding a proper type annotation
+      const courses = enrollments.map((enrollment: any) => ({
         ...enrollment.course,
         hasAccess: true
       }));
