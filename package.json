@@ -14,6 +14,7 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^1.4.5-lts.2",
     "multer-storage-cloudinary": "^4.0.0",
+    "razorpay": "^2.9.6",
     "types": "file:../../../../../zod",
     "typescript": "^5.8.2",
     "zod": "^3.24.2"

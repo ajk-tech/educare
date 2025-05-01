@@ -8,7 +8,18 @@ import path from 'path';
 import authRouter from './routes/auth.routes';
 import userRouter from './routes/user.routes';
 import courseRouter from './routes/course.route';
+import paymentRouter from './routes/payment.routes';
+import enrollmentRouter from './routes/enrollment.routes';
+
+// Load environment variables
 dotenv.config();
+
+// Only set NODE_TLS_REJECT_UNAUTHORIZED to '0' in development
+if (process.env.NODE_ENV === 'development') {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+  console.warn('Warning: TLS certificate verification is disabled in development mode');
+}
+
 const app = express();
 
 // Configure CORS
@@ -23,6 +34,8 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/users', userRouter);
 app.use('/api', courseRouter);
+app.use('/api/payments', paymentRouter);
+app.use('/api', enrollmentRouter);
 
 const PORT = process.env.PORT || 3000;
 

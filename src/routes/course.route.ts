@@ -22,7 +22,7 @@ courseRouter.use(authMiddleware);
 
 // Course routes
 courseRouter.post('/courses', uploadSingle, createCourse);
-courseRouter.get('/courses', getCourses);
+courseRouter.get('/courses', getCourses as express.RequestHandler);
 //@ts-ignore
 courseRouter.get('/courses/:id', getCourse);
 //@ts-ignore

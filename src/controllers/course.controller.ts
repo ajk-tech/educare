@@ -77,54 +77,83 @@ export const createCourse = async (req: Request, res: Response) => {
   }
 };
 
-// Get all courses (with pagination and filters)
+// Get all courses
 export const getCourses = async (req: Request, res: Response) => {
   try {
-    const page = Number(req.query.page) || 1;
-    const limit = Number(req.query.limit) || 10;
-    const partOf = req.query.partOf as string;
-    const search = req.query.search as string;
+    const { page = '1', limit = '10', search, partOf } = req.query;
+    const userId = req.user?.id;
 
-    const skip = (page - 1) * limit;
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
 
-    const where = {
-      ...(partOf && { partOf }), // Filter by partOf if provided
-      ...(search && {
-        OR: [
-          { title: { contains: search, mode: 'insensitive' } },
-          { description: { contains: search, mode: 'insensitive' } },
-        ],
-      }),
-    };
+    const pageNumber = parseInt(page as string, 10);
+    const limitNumber = parseInt(limit as string, 10);
+    const skip = (pageNumber - 1) * limitNumber;
 
-    const [courses, total] = await Promise.all([
-      prisma.course.findMany({
-        //@ts-ignore
-        where,
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          user: {
-            select: {
-              firstName: true,
-              lastName: true,
-            },
+    // Build the where clause
+    const where: any = {};
+    
+    if (search) {
+      where.OR = [
+        { title: { contains: search as string, mode: 'insensitive' } },
+        { description: { contains: search as string, mode: 'insensitive' } },
+      ];
+    }
+    
+    if (partOf) {
+      where.partOf = partOf;
+    }
+
+    // Get total count
+    const totalCourses = await prisma.course.count({ where });
+    
+    // Get courses
+    const courses = await prisma.course.findMany({
+      where,
+      include: {
+        user: {
+          select: {
+            firstName: true,
+            lastName: true,
           },
-          video: true,
         },
-        orderBy: {
-          createdAt: 'desc',
-        },
-      }),
-      //@ts-ignore
-      prisma.course.count({ where }),
-    ]);
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      skip,
+      take: limitNumber,
+    });
+
+    // Get user enrollments to check access
+    let enrollments: any[] = [];
+    try {
+      enrollments = await prisma.enrollment.findMany({
+        where: { userId },
+        select: { courseId: true }
+      });
+    } catch (err) {
+      console.error('Error fetching enrollments:', err);
+      // If table doesn't exist yet, continue with empty enrollments
+    }
+
+    // Create a set of enrolled course IDs for faster lookup
+    const enrolledCourseIds = new Set(enrollments.map(e => e.courseId));
+
+    // Add hasAccess flag to each course
+    const coursesWithAccess = courses.map(course => ({
+      ...course,
+      hasAccess: course.userId === userId || enrolledCourseIds.has(course.id)
+    }));
+
+    const totalPages = Math.ceil(totalCourses / limitNumber);
 
     res.json({
-      courses,
-      totalPages: Math.ceil(total / limit),
-      currentPage: page,
-      totalCourses: total,
+      courses: coursesWithAccess,
+      currentPage: pageNumber,
+      totalPages,
+      totalCourses,
     });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
@@ -135,6 +164,12 @@ export const getCourses = async (req: Request, res: Response) => {
 export const getCourse = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
     const course = await prisma.course.findUnique({
       where: { id },
       include: {
@@ -152,7 +187,37 @@ export const getCourse = async (req: Request, res: Response) => {
       return res.status(404).json({ error: 'Course not found' });
     }
 
-    res.json(course);
+    // Check if user is the course creator
+    const isCreator = course.userId === userId;
+    
+    // Check if user has enrolled in the course
+    const enrollment = await prisma.enrollment.findFirst({
+      where: {
+        userId,
+        courseId: id,
+      },
+    });
+
+    const hasAccess = isCreator || !!enrollment;
+
+    // If user doesn't have access, return course without video URLs
+    if (!hasAccess) {
+      const restrictedCourse = {
+        ...course,
+        video: course.video.map(video => ({
+          ...video,
+          videoUrl: null, // Hide video URL
+        })),
+        hasAccess: false
+      };
+      return res.json(restrictedCourse);
+    }
+
+    // User has access, return full course data
+    res.json({
+      ...course,
+      hasAccess: true
+    });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
@@ -286,18 +351,41 @@ export const getVideos = async (req: Request, res: Response) => {
     const { courseId } = req.params;
     const userId = req.user?.id;
 
-    // Check if course exists and belongs to user
-    const existingCourse = await prisma.course.findFirst({
-      where: { id: courseId, userId },
+    if (!userId) {
+      return res.status(401).json({ error: 'User not authenticated' });
+    }
+
+    // Check if course exists
+    const course = await prisma.course.findUnique({
+      where: { id: courseId },
     });
 
-    if (!existingCourse) {
-      return res.status(404).json({ error: 'Course not found or unauthorized' });
+    if (!course) {
+      return res.status(404).json({ error: 'Course not found' });
+    }
+
+    // Check if user is the course creator
+    const isCreator = course.userId === userId;
+    
+    // Check if user has enrolled in the course
+    const enrollment = await prisma.enrollment.findFirst({
+      where: {
+        userId,
+        courseId,
+      },
+    });
+
+    const hasAccess = isCreator || !!enrollment;
+
+    // If user doesn't have access and isn't the creator, return error
+    if (!hasAccess && !isCreator) {
+      return res.status(403).json({ 
+        error: 'Access denied. Please purchase this course to view its content.' 
+      });
     }
 
     const videos = await prisma.video.findMany({
       where: { courseId },
-     
     });
 
     res.json(videos);
