@@ -21,17 +21,56 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 const app = express();
+
+// Add all possible frontend origins
 const allowedOrigins = [
+  "https://educare-plum.vercel.app",
   "https://educare-ekza-m2i8xpj0c-ratnadeep2ks-projects.vercel.app",
-  "http://localhost:3000", 
-  "https://educare-plum.vercel.app/"
+  "https://educare-frontend.vercel.app",
+  "http://localhost:5173",
+  "http://localhost:3000"
 ];
 
-// Configure CORS
+// CORS middleware - allow all origins in production
+//@ts-ignore
+app.use((req , res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+  } else {
+    // Allow any origin in production for now
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+  
+  next();
+});
+
+// Also use the cors package for additional compatibility
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:5173' || allowedOrigins , // adjust as needed
-  credentials: true
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      // Allow any origin in production for now
+      callback(null, true);
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
+
+// Handle preflight requests explicitly
+app.options('*', (req, res) => {
+  res.status(200).end();
+});
 
 app.use(express.json());
 
@@ -44,21 +83,9 @@ app.use('/api', enrollmentRouter);
 
 const PORT = process.env.PORT || 3000;
 
-if (process.env.NODE_ENV === 'production') {
-  // Production setup with proper SSL certificates
-  const options = {
-    cert: fs.readFileSync(path.join(__dirname, '../ssl/cert.pem')),
-    key: fs.readFileSync(path.join(__dirname, '../ssl/key.pem'))
-  };
-  
-  https.createServer(options, app).listen(PORT, () => {
-    console.log(`Server running on https://localhost:${PORT}`);
-  });
-} else {
-  // Development setup
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
-}
+// In Vercel or Railway environment, we don't need HTTPS server
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
 
 export default app;
