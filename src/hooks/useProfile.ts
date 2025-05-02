@@ -27,7 +27,7 @@ export const useProfile = () => {
     queryFn: async () => {
       if (!accessToken) throw new Error('No access token found');
 
-      const response = await axios.get<UserProfile>("https://educare-production.up.railway.app/api/profile", {
+      const response = await axios.get<UserProfile>("https://educare-production.up.railway.app/api/users/profile", {
         headers: {
           Authorization: `Bearer ${accessToken}`
         }
