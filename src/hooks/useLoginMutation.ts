@@ -14,13 +14,25 @@ interface LoginResponse {
   Role: string 
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+const API_URL = import.meta.env.VITE_API_URL || 'https://educare-production.up.railway.app/api';
 
 export const useLoginMutation = () => {
   return useMutation({
     mutationFn: async (data: LoginData) => {
-      const response = await axios.post<LoginResponse>(`${API_URL}/auth/login`, data);
-      return response.data;
+      try {
+        console.log('Attempting login with API URL:', API_URL);
+        const response = await axios.post<LoginResponse>(`${API_URL}/auth/login`, data, {
+          headers: {
+            'Content-Type': 'application/json',
+            // Don't set any CORS headers here, let the browser handle it
+          }
+        });
+        console.log('Login successful:', response.data);
+        return response.data;
+      } catch (error) {
+        console.error('Login error:', error);
+        throw error;
+      }
     }
   });
 };
