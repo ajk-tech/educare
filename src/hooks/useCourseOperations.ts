@@ -27,7 +27,7 @@ interface PaginatedResponse {
 
 export const useCourseOperations = (accessToken: string) => {
   const queryClient = useQueryClient();
-  const API_URL = 'http://localhost:3000/api';
+  const API_URL = 'https://educare-production.up.railway.app/api';
 
   // Fetch courses query
   const useCoursesQuery = (page: number) => {
