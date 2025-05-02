@@ -24,6 +24,7 @@ const app = express();
 const allowedOrigins = [
   "https://educare-ekza-m2i8xpj0c-ratnadeep2ks-projects.vercel.app",
   "http://localhost:3000", 
+  "https://educare-frontend.vercel.app"
 ];
 
 // Configure CORS
