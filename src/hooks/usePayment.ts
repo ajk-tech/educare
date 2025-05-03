@@ -20,7 +20,7 @@ interface VerifyPaymentParams {
 }
 
 export const usePayment = (accessToken: string) => {
-  const API_URL = 'http://localhost:3000/api/payments';
+  const API_URL = 'https://educare-production.up.railway.app/api/payments';
 
   // Create order mutation
   const createOrderMutation = useMutation({

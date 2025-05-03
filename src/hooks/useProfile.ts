@@ -14,7 +14,7 @@ interface UpdateProfileData {
   lastName: string;
 }
 
-const API_URL = 'http://localhost:3000/api/users';
+const API_URL = 'https://educare-production.up.railway.app/api/users';
 
 
 

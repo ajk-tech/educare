@@ -10,7 +10,7 @@ interface EnrollmentStatus {
 
 export const useEnrollmentStatus = (courseId: string | undefined) => {
   const { accessToken } = useAuthStore();
-  const API_URL = 'http://localhost:3000/api';
+  const API_URL = 'https://educare-production.up.railway.app/api';
 
   return useQuery({
     queryKey: ['enrollment', courseId],
@@ -29,7 +29,7 @@ export const useEnrollmentStatus = (courseId: string | undefined) => {
 
 export const useEnrolledCourses = () => {
   const { accessToken } = useAuthStore();
-  const API_URL = 'http://localhost:3000/api';
+  const API_URL = 'https://educare-production.up.railway.app/api';
 
   return useQuery({
     queryKey: ['enrolledCourses'],
