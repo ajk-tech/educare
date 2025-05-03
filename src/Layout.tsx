@@ -19,7 +19,7 @@ const Layout = () => {
       </main>
 
       {/* Footer */}
-      <footer>
+      <footer className="bg-gray-800 text-white p-4 max-h-7xl">
         <p>© 2024 My Website</p>
       </footer>
     </div>

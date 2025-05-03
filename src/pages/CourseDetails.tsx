@@ -39,7 +39,7 @@ export default function CourseDetails() {
   useEffect(() => {
     const fetchCourse = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/api/courses/${courseId}`, {
+        const response = await axios.get(`https://educare-production.up.railway.app/api/courses/${courseId}`, {
           headers: { Authorization: `Bearer ${accessToken}` },
         });
         

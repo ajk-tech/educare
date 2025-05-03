@@ -40,7 +40,7 @@ const VideoManagement = () => {
   const { data: videos, isLoading } = useQuery({
     queryKey: ['videos', courseId],
     queryFn: async () => {
-      const response = await axios.get(`http://localhost:3000/api/courses/${courseId}/videos`, {
+      const response = await axios.get(`https://educare-production.up.railway.app/api/courses/${courseId}/videos`, {
         headers: { Authorization: `Bearer ${accessToken}` }
       });
       return response.data as Video[];
@@ -58,7 +58,7 @@ const VideoManagement = () => {
       });
 
       const response = await axios.post(
-        `http://localhost:3000/api/courses/${courseId}/videos`,
+        `https://educare-production.up.railway.app/api/courses/${courseId}/videos`,
         form,
         {
           headers: {
@@ -87,7 +87,7 @@ const VideoManagement = () => {
       });
 
       const response = await axios.put(
-        `http://localhost:3000/api/courses/${courseId}/videos/${data.id}`,
+        `https://educare-production.up.railway.app/api/courses/${courseId}/videos/${data.id}`,
         form,
         {
           headers: {
@@ -109,7 +109,7 @@ const VideoManagement = () => {
   const deleteVideoMutation = useMutation({
     mutationFn: async (videoId: string) => {
       await axios.delete(
-        `http://localhost:3000/api/courses/${courseId}/videos/${videoId}`,
+        `https://educare-production.up.railway.app/api/courses/${courseId}/videos/${videoId}`,
         {
           headers: { Authorization: `Bearer ${accessToken}` },
         }

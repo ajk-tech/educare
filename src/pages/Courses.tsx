@@ -41,7 +41,7 @@ export default function Courses() {
       try {
         setIsLoading(true);
         console.log('Fetching courses for:', partOf);
-        const response = await axios.get<{ courses: Course[] }>(`http://localhost:3000/api/courses`, {
+        const response = await axios.get<{ courses: Course[] }>(`https://educare-production.up.railway.app/api/courses`, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
@@ -63,7 +63,7 @@ export default function Courses() {
 
     const fetchEnrollments = async () => {
       try {
-        const response = await axios.get(`http://localhost:3000/api/enrollments`, {
+        const response = await axios.get(`https://educare-production.up.railway.app/api/enrollments`, {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
