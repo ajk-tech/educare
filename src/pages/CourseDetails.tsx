@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 import PaymentButton from '../components/PaymentButton';
+import { Loader } from 'lucide-react';
 
 interface Video {
   id: string;
@@ -81,7 +82,7 @@ export default function CourseDetails() {
     }
   }, [courseId, accessToken]);
 
-  if (loading) return <div className="text-center py-10">Loading...</div>;
+  if (loading) return <div className="flex justify-center items-center min-h-screen animate-spin" ><Loader size={50} /></div>;
   if (error) return <div className="text-center py-10 text-red-600">{error}</div>;
   if (!course) return <div className="text-center py-10">Course not found</div>;
 

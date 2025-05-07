@@ -1,32 +1,20 @@
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import axios from 'axios';
-
-interface Video {
-  id: string;
-  title: string;
-  description: string;
-  videoUrl: string;
-  thumbnailUrl?: string;
-  order: number;
-}
-
-interface VideoFormData {
-  title: string;
-  description: string;
-  order: string;
-  video: File | null;
-  thumbnail: File | null;
-}
+import { useVideoOperations, VideoFormData } from '../hooks/useVideoOperations';
+import { Loader } from 'lucide-react';
 
 const VideoManagement = () => {
   const { courseId } = useParams();
-  const { accessToken } = useAuthStore();
-  const queryClient = useQueryClient();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const {
+    videos,
+    isLoading,
+    addVideoMutation,
+    updateVideoMutation,
+    deleteVideoMutation
+  } = useVideoOperations(courseId);
 
   const [formData, setFormData] = useState<VideoFormData>({
     title: '',
@@ -34,90 +22,6 @@ const VideoManagement = () => {
     order: '',
     video: null,
     thumbnail: null,
-  });
-
-  // Fetch videos for the course
-  const { data: videos, isLoading } = useQuery({
-    queryKey: ['videos', courseId],
-    queryFn: async () => {
-      const response = await axios.get(`https://educare-production.up.railway.app/api/courses/${courseId}/videos`, {
-        headers: { Authorization: `Bearer ${accessToken}` }
-      });
-      return response.data as Video[];
-    }
-  });
-
-  // Add video mutation
-  const addVideoMutation = useMutation({
-    mutationFn: async (formData: VideoFormData) => {
-      const form = new FormData();
-      Object.entries(formData).forEach(([key, value]) => {
-        if (value !== null) {
-          form.append(key, value);
-        }
-      });
-
-      const response = await axios.post(
-        `https://educare-production.up.railway.app/api/courses/${courseId}/videos`,
-        form,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['videos', courseId] });
-      setShowForm(false);
-      resetForm();
-    },
-  });
-
-  // Update video mutation
-  const updateVideoMutation = useMutation({
-    mutationFn: async (data: { id: string; formData: Partial<VideoFormData> }) => {
-      const form = new FormData();
-      Object.entries(data.formData).forEach(([key, value]) => {
-        if (value !== null) {
-          form.append(key, value);
-        }
-      });
-
-      const response = await axios.put(
-        `https://educare-production.up.railway.app/api/courses/${courseId}/videos/${data.id}`,
-        form,
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'multipart/form-data',
-          },
-        }
-      );
-      return response.data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['videos', courseId] });
-      setShowForm(false);
-      resetForm();
-    },
-  });
-
-  // Delete video mutation
-  const deleteVideoMutation = useMutation({
-    mutationFn: async (videoId: string) => {
-      await axios.delete(
-        `https://educare-production.up.railway.app/api/courses/${courseId}/videos/${videoId}`,
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }
-      );
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['videos', courseId] });
-    },
   });
 
   const resetForm = () => {
@@ -144,9 +48,11 @@ const VideoManagement = () => {
     } else {
       await addVideoMutation.mutateAsync(formData);
     }
+    setShowForm(false);
+    resetForm();
   };
 
-  const handleEdit = (video: Video) => {
+  const handleEdit = (video: any) => {
     setFormData({
       title: video.title,
       description: video.description,
@@ -166,7 +72,7 @@ const VideoManagement = () => {
   };
 
   if (isLoading) {
-    return <div className="p-6">Loading...</div>;
+    return <div className="flex justify-center items-center min-h-screen animate-spin text-xl"><Loader/></div>;
   }
 
   return (

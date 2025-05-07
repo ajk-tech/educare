@@ -9,6 +9,7 @@ import {
   MapPin,
 } from "lucide-react";
 import Navbar from "../components/Navbar";
+import { useAuthStore } from "../store/authStore";
 
 interface FeatureCardProps {
   icon: React.ReactNode;
@@ -45,6 +46,9 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
 };
 
 const Hero: React.FC = () => {
+  const {partOf} =  useAuthStore();
+  const coursesRoute = partOf === 'educareguidance' ? '/guidance/courses' : '/academy/courses';
+
   return (
     <div className="font-sans bg-[#edf5ff] text-gray-800 min-h-screen">
       <div className="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-br from-[#e6f0ff] via-[#edf5ff] to-[#f0f7ff] -z-10"></div>
@@ -81,7 +85,7 @@ const Hero: React.FC = () => {
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
                 <Link
-                  to="/courses"
+                  to={coursesRoute}
                   className="bg-white hover:bg-gray-100 text-indigo-600 border border-indigo-200 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
                 >
                   View Courses

@@ -14,7 +14,7 @@ interface LoginResponse {
   Role: string 
 }
 
-const API_URL = import.meta.env.VITE_API_URL || 'https://educare-production.up.railway.app/api';
+const API_URL = 'https://educare-production.up.railway.app/api';
 
 export const useLoginMutation = () => {
   return useMutation({

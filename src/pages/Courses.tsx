@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import PaymentButton from '../components/PaymentButton';
+import { Loader } from 'lucide-react';
 
 interface Course {
   id: string;
@@ -109,7 +110,7 @@ export default function Courses() {
   };
 
   if (isLoading) {
-    return <div className="text-center py-10">Loading courses...</div>;
+    return <div className="flex justify-center items-center min-h-screen animate-spin"><Loader size={50} /></div>;
   }
 
   if (error) {
