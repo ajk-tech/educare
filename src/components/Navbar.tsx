@@ -1,15 +1,15 @@
 
 import { useState, useEffect, useRef } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Menu, X, UserCircle } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useProfile } from '../hooks/useProfile';
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const location = useLocation();
+
   const { profile } = useProfile();
-  const { accessToken, clearAuth, role, partOf } = useAuthStore();
+  const { accessToken, clearAuth, role} = useAuthStore();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
@@ -64,6 +64,9 @@ const Navbar = () => {
     // Navigate to login
     navigate('/login');
   };
+  useEffect(() => {
+    // This empty dependency array ensures this effect runs only once on mount
+  }, []);
 
   const getHomeRoute = () => {
     if (!accessToken) return '/';
