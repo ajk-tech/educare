@@ -27,9 +27,9 @@ const Navbar = () => {
   // }, [accessToken, role, partOf, profile, location]);
 
   // Force a re-render when the route changes to ensure auth state is fresh
-  // useEffect(() => {
-  //   // This empty dependency array ensures this effect runs only once on mount
-  // }, []);
+  useEffect(() => {
+    // This empty dependency array ensures this effect runs only once on mount
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -64,9 +64,7 @@ const Navbar = () => {
     // Navigate to login
     navigate('/login');
   };
-  useEffect(() => {
-    // This empty dependency array ensures this effect runs only once on mount
-  }, []);
+
 
   const getHomeRoute = () => {
     if (!accessToken) return '/';
