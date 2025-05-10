@@ -1,4 +1,5 @@
 import type React from "react";
+
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 // import React from "react";
@@ -18,9 +19,11 @@ import {
   TextRevealCardDescription,
   TextRevealCardTitle,
 } from "../components/text-reveal";
+import { useNavigate } from "react-router-dom";
 
 const EducareAcademy: React.FC = () => {
   const { partOf, accessToken } = useAuthStore();
+  const navigate = useNavigate();
 
   return (
     <div className="font-sans bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800 min-h-screen">
@@ -51,6 +54,7 @@ const EducareAcademy: React.FC = () => {
 
               <div className="flex gap-4 flex-wrap">
                 <Button
+                  onClick={() => navigate("/login")}
                   borderRadius="1.75rem"
                   className="bg-white dark:bg-slate-900 text-black dark:text-white border-neutral-200 dark:border-slate-800"
                 >
@@ -141,7 +145,7 @@ const EducareAcademy: React.FC = () => {
           <div className="flex items-center justify-center bg-gradient-to-b from-blue-200 to-slate-80 h-[40rem] rounded-2xl w-full">
             <TextRevealCard
               text="You bring the ambition"
-              revealText="I bring the transition "
+              revealText="We bring the transition "
             >
               <TextRevealCardTitle>Why Choose Guidance??</TextRevealCardTitle>
               <TextRevealCardDescription>
