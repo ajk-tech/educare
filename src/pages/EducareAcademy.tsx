@@ -1,6 +1,8 @@
 import type React from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
+// import React from "react";
+import { Button } from "../components/moving-borders";
 import {
   BookOpen,
   UserCheck,
@@ -11,6 +13,11 @@ import {
   MapPin,
 } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
+import {
+  TextRevealCard,
+  TextRevealCardDescription,
+  TextRevealCardTitle,
+} from "../components/text-reveal";
 
 const EducareAcademy: React.FC = () => {
   const { partOf, accessToken } = useAuthStore();
@@ -43,13 +50,13 @@ const EducareAcademy: React.FC = () => {
               </p>
 
               <div className="flex gap-4 flex-wrap">
-                <Link
-                  to={accessToken ? "/profile" : "/login"}
-                  className="bg-blue-400 hover:bg-blue-200 text-white hover:text-blue-700 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-orange-500/30 flex items-center gap-2 group"
+                <Button
+                  borderRadius="1.75rem"
+                  className="bg-white dark:bg-slate-900 text-black dark:text-white border-neutral-200 dark:border-slate-800"
                 >
                   Get Started{" "}
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
+                </Button>
                 {partOf === "educareguidance" ? (
                   <Link
                     to="guidance/courses"
@@ -95,7 +102,7 @@ const EducareAcademy: React.FC = () => {
                 },
                 {
                   label: "Expert Mentors",
-                  value: "10+",
+                  value: "20+",
                   icon: <UserCheck className="w-8 h-8" />,
                 },
                 {
@@ -131,18 +138,16 @@ const EducareAcademy: React.FC = () => {
       {/* Features Section */}
       <section className="py-20 px-6 md:px-12">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="inline-block px-3 py-1 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium mb-4">
-              Our Approach
-            </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-slate-800 mb-4">
-              Why Choose{" "}
-              <span className="text-indigo-600">Guidance Educare?</span>
-            </h2>
-            <p className="text-slate-600 max-w-2xl mx-auto">
-              We combine innovative teaching methods with personalized attention
-              to ensure every student achieves their academic goals.
-            </p>
+          <div className="flex items-center justify-center bg-gradient-to-b from-blue-200 to-slate-80 h-[40rem] rounded-2xl w-full">
+            <TextRevealCard
+              text="You bring the ambition"
+              revealText="I bring the transition "
+            >
+              <TextRevealCardTitle>Why Choose Guidance??</TextRevealCardTitle>
+              <TextRevealCardDescription>
+                Hover below to see our secret
+              </TextRevealCardDescription>
+            </TextRevealCard>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
