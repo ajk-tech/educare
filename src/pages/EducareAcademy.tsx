@@ -22,7 +22,7 @@ import {
 import { useNavigate } from "react-router-dom";
 
 const EducareAcademy: React.FC = () => {
-  const { partOf, accessToken } = useAuthStore();
+  const { partOf } = useAuthStore();
   const navigate = useNavigate();
 
   return (
