@@ -15,21 +15,21 @@ const Navbar = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    // Debug log to check auth state
-    console.log('Auth state in Navbar:', {
-      accessToken,
-      role,
-      partOf,
-      profile,
-      currentPath: location.pathname
-    });
-  }, [accessToken, role, partOf, profile, location]);
+  // useEffect(() => {
+  //   // Debug log to check auth state
+  //   console.log('Auth state in Navbar:', {
+  //     accessToken,
+  //     role,
+  //     partOf,
+  //     profile,
+  //     currentPath: location.pathname
+  //   });
+  // }, [accessToken, role, partOf, profile, location]);
 
   // Force a re-render when the route changes to ensure auth state is fresh
-  useEffect(() => {
-    // This empty dependency array ensures this effect runs only once on mount
-  }, []);
+  // useEffect(() => {
+  //   // This empty dependency array ensures this effect runs only once on mount
+  // }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

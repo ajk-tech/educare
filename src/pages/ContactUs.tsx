@@ -54,6 +54,9 @@ const ContactPage = () => {
         message: "",
       });
     }, 1000);
+    
+
+    
   };
 
   return (
@@ -250,7 +253,7 @@ const ContactPage = () => {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      placeholder="(555) 123-4567"
+                      placeholder="+91 123-4567"
                       className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                     />
                   </div>
@@ -339,7 +342,7 @@ const ContactPage = () => {
           </div>
         </div>
 
-        {/* Department Directory */}
+        {/* Department Directory
         <div className="mt-16">
           <h2 className="text-2xl font-bold text-blue-900 mb-6">
             Department Directory
@@ -421,7 +424,7 @@ const ContactPage = () => {
               <p className="text-gray-700">Phone: (555) 123-4573</p>
             </div>
           </div>
-        </div>
+        </div> */}
 
         {/* FAQ Section */}
         <div className="mt-16">
@@ -456,7 +459,7 @@ const ContactPage = () => {
                 Are scholarships available?
               </h3>
               <p className="text-gray-700">
-                Yes, Horizon Academy offers various merit and need-based
+                Yes, Educare Academy offers various merit and need-based
                 scholarships. Please contact our Financial Aid office or visit
                 the Financial Aid section of our website for more information.
               </p>
@@ -487,7 +490,7 @@ const ContactPage = () => {
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="text-gray-600 mb-4 md:mb-0 text-center md:text-left">
-              © {new Date().getFullYear()} Horizon Academy. All rights reserved.
+              © {new Date().getFullYear()} All rights reserved.
             </div>
             <div className="flex space-x-4">
               <a href="#" className="text-blue-700 hover:text-blue-900">
