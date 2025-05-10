@@ -13,11 +13,7 @@ import {
 import { useAuthStore } from "../store/authStore";
 
 const EducareAcademy: React.FC = () => {
-  const {partOf, accessToken} = useAuthStore();
-
-
-  
-
+  const { partOf, accessToken } = useAuthStore();
 
   return (
     <div className="font-sans bg-gradient-to-b from-slate-50 to-slate-100 text-slate-800 min-h-screen">
@@ -54,23 +50,21 @@ const EducareAcademy: React.FC = () => {
                   Get Started{" "}
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
-                {
-                  partOf === "educareguidance"  ? <Link
-                  to="guidance/courses"
-                  className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
-                >
-                  Explore Courses
-                </Link> :
-                <Link
-                to="academy/courses"
-                className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
-              >
-                Explore Courses
-              </Link>
-                  
-                  
-                }
-              
+                {partOf === "educareguidance" ? (
+                  <Link
+                    to="guidance/courses"
+                    className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
+                  >
+                    Explore Courses
+                  </Link>
+                ) : (
+                  <Link
+                    to="academy/courses"
+                    className="bg-white hover:bg-gray-100 text-indigo-600 px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg"
+                  >
+                    Explore Courses
+                  </Link>
+                )}
               </div>
             </div>
             <div className="relative">
@@ -101,7 +95,7 @@ const EducareAcademy: React.FC = () => {
                 },
                 {
                   label: "Expert Mentors",
-                  value: "50+",
+                  value: "10+",
                   icon: <UserCheck className="w-8 h-8" />,
                 },
                 {
@@ -111,7 +105,7 @@ const EducareAcademy: React.FC = () => {
                 },
                 {
                   label: "Happy Students",
-                  value: "10K+",
+                  value: "1K+",
                   icon: <Users className="w-8 h-8" />,
                 },
               ].map((stat, i) => (
@@ -282,8 +276,7 @@ const EducareAcademy: React.FC = () => {
               <Link
                 to="/signup"
                 className="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-full text-md font-semibold transition-all shadow-lg hover:shadow-indigo-500/30"
-              > 
-             
+              >
                 Enroll Now
               </Link>
               <Link
